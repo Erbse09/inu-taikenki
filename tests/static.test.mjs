@@ -98,9 +98,10 @@ test('final AdSense audit fixes stay present',()=>{
   assert(insights.includes("skin:'皮膚配慮'"));
   assert(insights.includes('犬種そのものの判明率ではありません'));
   assert(insights.includes('犬種欄に記載あり*'));
-  assert(browser.includes("sourceUrl.startsWith('/') ? '元にしたサイト内記事を見る →'"));
-  assert(search.includes("sourceUrl.startsWith('/')?'元にしたサイト内記事を見る →'"));
-  assert(entry.includes('row.source_type === "existing_article_summary" && url.startsWith("/")'));
+  // Article rows get their link text from the shared source-kind rule (site article vs outside article), not from a URL prefix check.
+  assert(browser.includes("kindText(review, 'link_label')"));
+  assert(search.includes("kindText(r,'link_label')"));
+  assert(entry.includes('isArticleKind(articleInfo.kind) ? articleInfo.linkLabel'));
 
   for(const file of readdirSync('public').filter(x=>x.endsWith('.html'))){
     const html=readFileSync('public/'+file,'utf8');
@@ -157,4 +158,222 @@ test('pre-reapply audit: no stale category totals or unfulfilled promises in pub
   for(const file of readdirSync('public').filter(f=>f.endsWith('.html'))){
     assert(!readFileSync('public/'+file,'utf8').includes('公開予定'),file+': do not promise unpublished material');
   }
+});
+
+test('spec-based buying guides: canonical, one h1, official sources, PR disclosure, three Amazon search links in the existing pattern, no experience claims',()=>{
+  const guides={'dog-crate-size-guide':['richell-shop.jp/c/pet/156270','irisohyama.co.jp','env.go.jp'],'dog-indoor-gate-fit-guide':['shop.petselect.co.jp/view/item/000000000016','richell-shop.jp/c/pet/058481','000000000011'],'dog-pet-sheet-cost-guide':['irisohyama.co.jp','d-unicharm.jp/item/200691.html','jp.unicharmpet.com']};
+  const sitemap=readFileSync('public/sitemap.xml','utf8');
+  const wrangler=readFileSync('wrangler.jsonc','utf8');
+  const home=readFileSync('public/index.html','utf8');
+  for(const [slug,sources] of Object.entries(guides)){
+    const html=readFileSync(`public/${slug}.html`,'utf8');
+    assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,slug+' h1');
+    assert(html.includes(`<link rel="canonical" href="https://inu-taikenki.com/${slug}">`),slug+' canonical');
+    assert(html.includes(`<meta property="og:url" content="https://inu-taikenki.com/${slug}">`),slug+' og:url');
+    assert(html.includes('BreadcrumbList')&&html.includes('class="crumbs"'),slug+' breadcrumb');
+    assert(html.includes('公式仕様に基づく購入ガイド'),slug+' states it is not an experience review');
+    for(const s of sources)assert(html.includes(s),`${slug} missing official source ${s}`);
+    // Same Amazon search-link pattern as dog-harness: tag, sponsored rel, honest label. Never a guessed /dp/ASIN link.
+    const ctas=[...html.matchAll(/<a class="amazon-search-cta"[^>]*>[^<]*<\/a>/g)].map(m=>m[0]);
+    assert.equal(ctas.length,3,slug+' needs exactly 3 Amazon links');
+    for(const a of ctas){
+      assert(/href="https:\/\/www\.amazon\.co\.jp\/s\?k=[^"]+&amp;tag=100things-22"/.test(a),slug+' search url/tag '+a);
+      assert(a.includes('rel="sponsored noopener"')&&a.includes('target="_blank"'),slug+' rel/target');
+      assert(a.endsWith('>Amazonでこの商品名を探す</a>'),slug+' label');
+    }
+    assert.equal((html.match(/amazon\.co\.jp/g)||[]).length,3,slug+' no other Amazon links');
+    assert(!/amazon\.co\.jp\/(?:dp|gp)\//.test(html),slug+' no guessed ASIN links');
+    assert(html.includes('data-pr-disclosure')&&html.includes('プロモーション（Amazonアソシエイト等のアフィリエイト広告）を含みます'),slug+' PR disclosure');
+    assert(!/<a [^>]*(?:richell|irisohyama|petselect|d-unicharm|unicharmpet|env\.go\.jp)[^>]*sponsored/.test(html),slug+' official links must not be marked as ads');
+    assert(!/Review"|AggregateRating|"Product"|ratingValue/.test(html),slug+' must not add review/product structured data');
+    assert(!/data-db-review-browser|おすすめ1位|絶対(?:安全|漏れ)/.test(html),slug);
+    assert(sitemap.includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),slug+' sitemap');
+    assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),slug+' worker routing');
+    assert(home.includes(`href="${slug}"`),slug+' homepage link');
+    for(const m of html.matchAll(/<div class="tablewrap"[\s\S]*?<\/table>/g))assert(m[0].includes('<thead>')&&m[0].includes('scope="col"'),slug+' table headers');
+  }
+});
+
+test('buying-guide calculations in the manuscripts hold',()=>{
+  const crate=readFileSync('public/dog-crate-size-guide.html','utf8');
+  assert(crate.includes('Sで6.8kg、Mで7.5kg、ATC-530で8.0kg'));
+  assert.equal(5+1.8,6.8);assert.equal(5+2.5,7.5);assert.equal(5+3.0,8.0);
+  const sheet=readFileSync('public/dog-pet-sheet-cost-guide.html','utf8');
+  for(const [price,count,perDay,month] of [[1000,200,6,900],[1500,100,2,900],[1500,100,3,1350]])assert.equal(price/count*perDay*30,month);
+  for(const needle of ['900円','1,350円','CPS-88とCSPS-88は型番が違います','112枚×4'])assert(sheet.includes(needle),needle);
+});
+
+test('dog-lead-guide: canonical, one h1, PR line, every Amazon link tagged and sponsored, wired into sitemap/routing/home',()=>{
+  const slug='dog-lead-guide';
+  const html=readFileSync(`public/${slug}.html`,'utf8');
+  assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,'h1');
+  assert(html.includes(`<link rel="canonical" href="https://inu-taikenki.com/${slug}">`),'canonical');
+  assert(html.includes(`<meta property="og:url" content="https://inu-taikenki.com/${slug}">`),'og:url');
+  assert(html.includes('data-pr-disclosure')&&html.includes('プロモーション'),'PR line');
+  const amazon=[...html.matchAll(/<a [^>]*href="(https:\/\/www\.amazon\.co\.jp\/[^"]+)"[^>]*>/g)];
+  assert.equal(amazon.length,3,'one Amazon link per product');
+  for(const m of amazon){assert(m[1].includes('tag=100things-22'),'affiliate tag');assert(/rel="sponsored noopener"/.test(m[0]),'rel sponsored');}
+  assert(!/data-db-review-browser|AggregateRating|ratingValue|おすすめ1位/.test(html),'no review browser / rating schema / ranking claims');
+  assert(!/amazon\.co\.jp\/product-reviews/.test(html),'no Amazon review source');
+  assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
+  const wrangler=readFileSync('wrangler.jsonc','utf8');
+  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
+});
+
+test('dog-step: canonical, one h1, PR line, every product has a tagged sponsored Amazon link, honest description, wired into sitemap/routing/home/finders',()=>{
+  const slug='dog-step';
+  const html=readFileSync(`public/${slug}.html`,'utf8');
+  assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,'h1');
+  assert(html.includes(`<link rel="canonical" href="https://inu-taikenki.com/${slug}">`),'canonical');
+  assert(html.includes(`<meta property="og:url" content="https://inu-taikenki.com/${slug}">`),'og:url');
+  assert(html.includes('data-pr-disclosure')&&html.includes('プロモーション'),'PR line');
+  assert(html.includes('data-db-review-browser data-category="dog-step"'),'shared product browser');
+  const amazon=[...html.matchAll(/<a [^>]*href="(https:\/\/www\.amazon\.co\.jp\/[^"]+)"[^>]*>/g)];
+  assert.equal(amazon.length,12,'one Amazon link per product');
+  for(const m of amazon){assert(m[1].includes('tag=100things-22'),'affiliate tag');assert(/rel="sponsored noopener"/.test(m[0]),'rel sponsored');}
+  assert(!/AggregateRating|ratingValue|おすすめ1位/.test(html),'no rating schema / ranking claims');
+  assert(!/amazon\.co\.jp\/product-reviews/.test(html),'no Amazon review source');
+  assert(!/実体験/.test(html),'review summaries are not first-hand experience');
+  const cases=[...html.matchAll(/<div class="case">.*?<\/div>/g)];
+  assert(cases.length>=10,'cases');
+  for(const c of html.match(/<div class="case">[\s\S]*?<\/p><\/div>/g))assert(/<p class="src">出典：<a href="https:\/\/review\.rakuten\.co\.jp\//.test(c),'each case needs its source link');
+  const entry=readFileSync('src/final-entry.ts','utf8');
+  const desc=entry.match(/"\/dog-step": "(楽天市場[^"]+)"/)?.[1]||'';
+  assert(desc.includes('生成AI')&&desc.includes('運営者が使った体験ではありません'),'meta description is honest');
+  assert(entry.includes('"dog-step":"犬用ステップ・スロープ"'),'category label');
+  assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
+  const wrangler=readFileSync('wrangler.jsonc','utf8');
+  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
+  for(const f of ['public/review-search.html','public/review-insights.html'])assert(readFileSync(f,'utf8').includes('<option value="dog-step">'),f);
+});
+
+test('dog-carry-bag: canonical, one h1, PR line, every product has a tagged sponsored Amazon link, honest description, wired into sitemap/routing/home/finders',()=>{
+  const slug='dog-carry-bag';
+  const html=readFileSync(`public/${slug}.html`,'utf8');
+  assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,'h1');
+  assert(html.includes(`<link rel="canonical" href="https://inu-taikenki.com/${slug}">`),'canonical');
+  assert(html.includes(`<meta property="og:url" content="https://inu-taikenki.com/${slug}">`),'og:url');
+  assert(html.includes('data-pr-disclosure')&&html.includes('プロモーション'),'PR line');
+  assert(html.includes('data-db-review-browser data-category="dog-carry-bag"'),'shared product browser');
+  const amazon=[...html.matchAll(/<a [^>]*href="(https:\/\/www\.amazon\.co\.jp\/[^"]+)"[^>]*>/g)];
+  assert.equal(amazon.length,12,'one Amazon link per product');
+  for(const m of amazon){assert(m[1].includes('tag=100things-22'),'affiliate tag');assert(/rel="sponsored noopener"/.test(m[0]),'rel sponsored');}
+  assert(!/AggregateRating|ratingValue|おすすめ1位/.test(html),'no rating schema / ranking claims');
+  assert(!/amazon\.co\.jp\/product-reviews/.test(html),'no Amazon review source');
+  assert(!/実体験/.test(html),'review summaries are not first-hand experience');
+  const cases=[...html.matchAll(/<div class="case">.*?<\/div>/g)];
+  assert(cases.length>=10,'cases');
+  for(const c of html.match(/<div class="case">[\s\S]*?<\/p><\/div>/g))assert(/<p class="src">出典：<a href="https:\/\/review\.rakuten\.co\.jp\//.test(c),'each case needs its source link');
+  const entry=readFileSync('src/final-entry.ts','utf8');
+  const desc=entry.match(/"\/dog-carry-bag": "(楽天市場[^"]+)"/)?.[1]||'';
+  assert(desc.includes('生成AI')&&desc.includes('運営者が使った体験ではありません'),'meta description is honest');
+  assert(entry.includes('"dog-carry-bag":"犬用キャリーバッグ・スリング"'),'category label');
+  assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
+  const wrangler=readFileSync('wrangler.jsonc','utf8');
+  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
+  for(const f of ['public/review-search.html','public/review-insights.html'])assert(readFileSync(f,'utf8').includes('<option value="dog-carry-bag">'),f);
+});
+
+test('dog-slow-feeder-guide: canonical, one h1, PR line, every Amazon link tagged and sponsored, wired into sitemap/routing/home/finder',()=>{
+  const slug='dog-slow-feeder-guide';
+  const html=readFileSync(`public/${slug}.html`,'utf8');
+  assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,'h1');
+  assert(html.includes(`<link rel="canonical" href="https://inu-taikenki.com/${slug}">`),'canonical');
+  assert(html.includes(`<meta property="og:url" content="https://inu-taikenki.com/${slug}">`),'og:url');
+  assert(html.includes('data-pr-disclosure')&&html.includes('プロモーション'),'PR line');
+  const amazon=[...html.matchAll(/<a [^>]*href="(https:\/\/www\.amazon\.co\.jp\/[^"]+)"[^>]*>/g)];
+  assert.equal(amazon.length,3,'one Amazon link per product');
+  for(const m of amazon){assert(m[1].includes('tag=100things-22'),'affiliate tag');assert(/rel="sponsored noopener"/.test(m[0]),'rel sponsored');}
+  assert(!/data-db-review-browser|AggregateRating|ratingValue|おすすめ1位/.test(html),'no review browser / rating schema / ranking claims');
+  assert(!/amazon\.co\.jp\/product-reviews/.test(html),'no Amazon review source');
+  assert(!/実体験/.test(html),'review summaries are not first-hand experience');
+  assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
+  const wrangler=readFileSync('wrangler.jsonc','utf8');
+  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
+  assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-slow-feeder">'),'finder option');
+  assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-slow-feeder":"早食い防止フードボウル"'),'category label');
+});
+
+test('dog-floor-slip-guide: canonical, one h1, PR line, every Amazon link tagged and sponsored, wired into sitemap/routing/home/finder',()=>{
+  const slug='dog-floor-slip-guide';
+  const html=readFileSync(`public/${slug}.html`,'utf8');
+  assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,'h1');
+  assert(html.includes(`<link rel="canonical" href="https://inu-taikenki.com/${slug}">`),'canonical');
+  assert(html.includes(`<meta property="og:url" content="https://inu-taikenki.com/${slug}">`),'og:url');
+  assert(html.includes('data-pr-disclosure')&&html.includes('プロモーション'),'PR line');
+  const amazon=[...html.matchAll(/<a [^>]*href="(https:\/\/www\.amazon\.co\.jp\/[^"]+)"[^>]*>/g)];
+  assert.equal(amazon.length,3,'one Amazon link per product');
+  for(const m of amazon){assert(m[1].includes('tag=100things-22'),'affiliate tag');assert(/rel="sponsored noopener"/.test(m[0]),'rel sponsored');}
+  assert(!/data-db-review-browser|AggregateRating|ratingValue|おすすめ1位/.test(html),'no review browser / rating schema / ranking claims');
+  assert(!/amazon\.co\.jp\/product-reviews/.test(html),'no Amazon review source');
+  assert(!/実体験/.test(html),'review summaries are not first-hand experience');
+  assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
+  const wrangler=readFileSync('wrangler.jsonc','utf8');
+  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
+  assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-floor-slip">'),'finder option');
+  assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-floor-slip":"床の滑り止め"'),'category label');
+});
+
+test('dog-toy-guide: canonical, one h1, PR line, every Amazon link tagged and sponsored, wired into sitemap/routing/home',()=>{
+  const slug='dog-toy-guide';
+  const html=readFileSync(`public/${slug}.html`,'utf8');
+  assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,'h1');
+  assert(html.includes(`<link rel="canonical" href="https://inu-taikenki.com/${slug}">`),'canonical');
+  assert(html.includes(`<meta property="og:url" content="https://inu-taikenki.com/${slug}">`),'og:url');
+  assert(html.includes('data-pr-disclosure')&&html.includes('プロモーション'),'PR line');
+  const amazon=[...html.matchAll(/<a [^>]*href="(https:\/\/www\.amazon\.co\.jp\/[^"]+)"[^>]*>/g)];
+  assert.equal(amazon.length,3,'one Amazon link per product');
+  for(const m of amazon){assert(m[1].includes('tag=100things-22'),'affiliate tag');assert(/rel="sponsored noopener"/.test(m[0]),'rel sponsored');}
+  assert(!/data-db-review-browser|AggregateRating|ratingValue|おすすめ1位/.test(html),'no review browser / rating schema / ranking claims');
+  assert(!/amazon\.co\.jp\/product-reviews/.test(html),'no Amazon review source');
+  assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
+  const wrangler=readFileSync('wrangler.jsonc','utf8');
+  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
+});
+
+test('dog-winter-wear-guide: canonical, one h1, PR line, every Amazon link tagged and sponsored, wired into sitemap/routing/home',()=>{
+  const slug='dog-winter-wear-guide';
+  const html=readFileSync(`public/${slug}.html`,'utf8');
+  assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,'h1');
+  assert(html.includes(`<link rel="canonical" href="https://inu-taikenki.com/${slug}">`),'canonical');
+  assert(html.includes(`<meta property="og:url" content="https://inu-taikenki.com/${slug}">`),'og:url');
+  assert(html.includes('data-pr-disclosure')&&html.includes('プロモーション'),'PR line');
+  const amazon=[...html.matchAll(/<a [^>]*href="(https:\/\/www\.amazon\.co\.jp\/[^"]+)"[^>]*>/g)];
+  assert.equal(amazon.length,3,'one Amazon link per product');
+  for(const m of amazon){assert(m[1].includes('tag=100things-22'),'affiliate tag');assert(/rel="sponsored noopener"/.test(m[0]),'rel sponsored');}
+  assert(!/data-db-review-browser|AggregateRating|ratingValue|おすすめ1位/.test(html),'no review browser / rating schema / ranking claims');
+  assert(!/amazon\.co\.jp\/product-reviews/.test(html),'no Amazon review source');
+  assert.equal((html.match(/class="rv"/g)||[]).length,16,'16 review summaries');
+  assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
+  const wrangler=readFileSync('wrangler.jsonc','utf8');
+  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
+});
+
+test('dog-paw-care-guide: canonical, one h1, PR line, every Amazon link tagged and sponsored, wired into sitemap/routing/home/finder',()=>{
+  const slug='dog-paw-care-guide';
+  const html=readFileSync(`public/${slug}.html`,'utf8');
+  assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,'h1');
+  assert(html.includes(`<link rel="canonical" href="https://inu-taikenki.com/${slug}">`),'canonical');
+  assert(html.includes(`<meta property="og:url" content="https://inu-taikenki.com/${slug}">`),'og:url');
+  assert(html.includes('data-pr-disclosure')&&html.includes('プロモーション'),'PR line');
+  const amazon=[...html.matchAll(/<a [^>]*href="(https:\/\/www\.amazon\.co\.jp\/[^"]+)"[^>]*>/g)];
+  assert.equal(amazon.length,3,'one Amazon link per product');
+  for(const m of amazon){assert(m[1].includes('tag=100things-22'),'affiliate tag');assert(/rel="sponsored noopener"/.test(m[0]),'rel sponsored');}
+  assert(!/data-db-review-browser|AggregateRating|ratingValue|おすすめ1位/.test(html),'no review browser / rating schema / ranking claims');
+  assert(!/amazon\.co\.jp\/product-reviews/.test(html),'no Amazon review source');
+  assert(!/実体験/.test(html),'review summaries are not first-hand experience');
+  assert(!/治る|治療できる|必ず|効果が保証/.test(html.replace(/治療の代わりにはなりません|診断・治療を目的/g,'')),'no medical efficacy claims');
+  assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
+  const wrangler=readFileSync('wrangler.jsonc','utf8');
+  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
+  assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-paw-care">'),'finder option');
+  assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-paw-care":"犬の肉球ケア"'),'category label');
 });
