@@ -55,6 +55,8 @@ const SEO_TITLES: Record<string, string> = {
   "/dog-dental-chew": "噛む時間・サイズ・カロリーから選ぶ犬用デンタルガム｜公開レビューを横断比較",
   "/dog-ear-cleaner": "垂れ耳・低刺激・耳掃除嫌いから選ぶ犬用イヤークリーナー｜公開レビューを横断比較",
   "/dog-harness": "引っ張り・すっぽ抜け・気管への負担から選ぶ犬用ハーネス｜公開レビューを横断比較",
+  "/dog-step": "段差の高さ・滑り・ずれから選ぶ犬用ステップ・スロープ｜公開レビューを横断比較",
+  "/dog-carry-bag": "スリング・トート・リュックから選ぶ犬用キャリーバッグ｜公開レビューを横断比較",
 };
 
 const SEO_DESCRIPTIONS: Record<string, string> = {
@@ -65,7 +67,7 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   "/brush-comb": "楽天レビューなどの公開情報から犬用コームの体験を横断整理。トイプードル・マルチーズなど犬種や毛質ごとに、毛玉・もつれ、スリッカー後の仕上げ、根元確認、顔・足まわりでの使いやすさを比較し、うちの子に近い実体験から選べます。",
   "/dog-shampoo": "楽天・Yahoo!ショッピングなど複数サイトの犬用シャンプーの公開口コミ・体験を横断整理。短毛・長毛など毛質ごとに、低刺激・保湿・香り・泡立ち・すすぎやすさ・仕上がりを比較し、うちの子に近い実体験から選べます。",
   "/dog-conditioner": "Amazon・楽天など複数サイトの犬用コンディショナー・トリートメントの公開口コミ・体験を横断整理。長毛・短毛など毛質ごとに、ふわふわ・しっとり、毛玉、静電気、香りを比較し、うちの子に近い実体験から選べます。",
-  "/dog-nail-clipper": "Amazon・楽天など複数サイトの犬用爪切りの公開口コミ・体験を横断整理。ギロチン・ニッパー・ハサミ式の違い、犬のサイズ、黒い爪、音や衝撃への反応、初心者の使いやすさを比較し、うちの子に近い実体験から選べます。",
+  "/dog-nail-clipper": "犬用爪切り4商品をメーカー・販売元の公表仕様で比較。ZANのギロチン・ニッパー式とPetioのハサミ式について、型番、対応する犬のサイズ、操作の違いを出典付きで整理。公開レビューの感想は仕様情報と分けて紹介します。",
   "/dog-nail-grinder": "Yahoo!ショッピング・海外小売レビュー・Redditなど複数の公開情報から犬用電動爪やすりの体験を横断整理。怖がり犬・黒い爪・大型犬などの条件ごとに、音・振動、削る速さ、太い爪への対応、使いやすさを比較し、うちの子に近い実体験から選べます。",
   "/dog-clipper": "楽天市場・Yahoo!ショッピングなど複数サイトの公開口コミ・体験を横断整理。犬種・年齢ごとに、全身用と足裏・顔まわり用の違い、音・振動、切れ味、怖がり犬やシニア犬での使いやすさを比較し、うちの子に近い実体験から選べます。",
   "/auto-feeder": "Yahoo!ショッピング・楽天市場・メーカー情報・Xなど複数の公開情報を横断整理。犬種・年齢・留守番スタイルごとに、給餌スケジュール、1回量、容量、停電・Wi-Fi切断時の動作、カメラ機能を比較し、うちの子に近い実体験から選べます。",
@@ -74,6 +76,8 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   "/dog-dental-chew": "楽天市場の公開購入者レビューとメーカー公式情報をもとに、犬用デンタルガム6商品の体験を整理。噛む時間、サイズ、子犬・シニア、口臭ケア、カロリー、丸飲みしやすさなどを比較し、うちの子に近い実体験から選べます。",
   "/dog-ear-cleaner": "楽天市場の公開購入者レビューとメーカー・販売元情報をもとに、犬用イヤークリーナー6商品の体験を整理。垂れ耳、刺激の少なさ、香り、におい・汚れ、耳掃除嫌い、容量などを比較し、うちの子に近い実体験から選べます。",
   "/dog-harness": "楽天市場・Yahoo!ショッピングの公開購入者レビューを生成AIで要約し、犬用ハーネス32商品を整理。運営者が使った体験ではありません。引っ張り癖、後ずさりでのすっぽ抜け、気管・咳への配慮、脇の擦れ、装着のしやすさ、サイズの合わせ方を、犬種や体重が分かる公開レビューから比較できます。",
+  "/dog-step": "楽天市場の公開購入者レビュー118件を生成AIで要約し、ソファやベッド用の犬用ステップ・スロープ12商品を整理。運営者が使った体験ではありません。段差の高さと段数、踏み面の奥行き・幅、表面の滑りやすさ、本体のずれ、クッションの硬さ、カバーの洗いやすさを、犬種や年齢が分かる公開レビューから比較できます。",
+  "/dog-carry-bag": "楽天市場の公開購入者レビュー137件を生成AIで要約し、小型犬用のスリング・トート・リュック型キャリー12商品を整理。運営者が使った体験ではありません。サイズの選び方、移動の長さ、肩や腰への負担、外が見えるかどうか、におい、ファスナーやストッパーなどの細部を、犬種や体重が分かる公開レビューから比較できます。",
 };
 
 type RelatedGuideLink = {
@@ -118,6 +122,14 @@ const OTHER_GUIDES_TITLE = "ほかの困りごと・犬種から探す";
 const CRATE_GUIDE: RelatedGuideLink = { href: "/dog-crate-size-guide", label: "小型犬用ハードクレートの選び方", note: "内寸・入口・持ち運ぶ重さを公式仕様で比較" };
 const GATE_GUIDE: RelatedGuideLink = { href: "/dog-indoor-gate-fit-guide", label: "犬用室内ゲートの選び方", note: "設置幅・足元・すき間を公式仕様で比較" };
 const PET_SHEET_GUIDE: RelatedGuideLink = { href: "/dog-pet-sheet-cost-guide", label: "犬用ペットシーツの選び方", note: "交換枚数と送料込み単価から30日費用を計算" };
+const LEAD_GUIDE: RelatedGuideLink = { href: "/dog-lead-guide", label: "犬のリードの選び方", note: "伸縮・ショルダーを公開レビューから比較" };
+const CARRY_BAG_GUIDE: RelatedGuideLink = { href: "/dog-carry-bag", label: "犬用キャリーバッグ・スリングの比較", note: "スリング・トート・リュックを公開レビューから比較" };
+const WINTER_WEAR_GUIDE: RelatedGuideLink = { href: "/dog-winter-wear-guide", label: "犬の冬服の選び方", note: "ジャケット・ニット・ベストを公開レビューから比較" };
+const TOY_GUIDE: RelatedGuideLink = { href: "/dog-toy-guide", label: "犬のおもちゃの選び方", note: "知育・ロープ・ボールを公開レビューから比較" };
+const STEP_GUIDE: RelatedGuideLink = { href: "/dog-step", label: "犬用ステップ・スロープの比較", note: "段差の高さ・滑り・ずれを公開レビューから比較" };
+const SLOW_FEEDER_GUIDE: RelatedGuideLink = { href: "/dog-slow-feeder-guide", label: "犬の早食い防止フードボウルの選び方", note: "凹凸・肉球型・迷路タイプを公開レビューから比較" };
+const FLOOR_SLIP_GUIDE: RelatedGuideLink = { href: "/dog-floor-slip-guide", label: "犬の床の滑り止めの選び方", note: "タイルマット・ロールマット・塗るタイプを公開レビューから比較" };
+const PAW_CARE_GUIDE: RelatedGuideLink = { href: "/dog-paw-care-guide", label: "犬の肉球ケアクリーム・バームの選び方", note: "冬の乾燥・舐める子・保管の注意を公開レビューから比較" };
 const BUYING_GUIDES_TITLE = "あわせて読みたい購入ガイド";
 
 const RELATED_GUIDES: Record<string, RelatedGuideConfig> = {
@@ -129,8 +141,10 @@ const RELATED_GUIDES: Record<string, RelatedGuideConfig> = {
   "/dog-crate-size-guide": { title: BUYING_GUIDES_TITLE, links: [GATE_GUIDE, PET_SHEET_GUIDE] },
   "/dog-indoor-gate-fit-guide": { title: BUYING_GUIDES_TITLE, links: [CRATE_GUIDE, PET_SHEET_GUIDE] },
   "/dog-pet-sheet-cost-guide": { title: BUYING_GUIDES_TITLE, links: [CRATE_GUIDE, GATE_GUIDE] },
-  "/dog-harness": { title: "犬用品の選び方（購入ガイド）", links: [GATE_GUIDE] },
-  "/auto-feeder": { title: "犬用品の選び方（購入ガイド）", links: [PET_SHEET_GUIDE] },
+  "/dog-harness": { title: "犬用品の選び方（購入ガイド）", links: [GATE_GUIDE, LEAD_GUIDE, TOY_GUIDE, WINTER_WEAR_GUIDE, PAW_CARE_GUIDE] },
+  "/dog-step": { title: "犬用品の選び方（購入ガイド）", links: [GATE_GUIDE, CRATE_GUIDE, FLOOR_SLIP_GUIDE, PAW_CARE_GUIDE] },
+  "/dog-carry-bag": { title: "犬用品の選び方（購入ガイド）", links: [CRATE_GUIDE, LEAD_GUIDE] },
+  "/auto-feeder": { title: "犬用品の選び方（購入ガイド）", links: [PET_SHEET_GUIDE, SLOW_FEEDER_GUIDE] },
   "/dog-brushing-dislike": { title: OTHER_GUIDES_TITLE, links: discoveryGuidesExcept("/dog-brushing-dislike") },
   "/dog-nail-care-dislike": { title: OTHER_GUIDES_TITLE, links: discoveryGuidesExcept("/dog-nail-care-dislike") },
   "/dog-toothbrushing-dislike": { title: OTHER_GUIDES_TITLE, links: discoveryGuidesExcept("/dog-toothbrushing-dislike") },
@@ -428,7 +442,7 @@ const CATEGORY_LABELS: Record<string,string> = {
   "brush-slicker":"スリッカーブラシ","brush-pin":"ピンブラシ","brush-undercoat":"アンダーコート用ブラシ","brush-comb":"犬用コーム",
   "nail-grinder":"電動爪やすり","nail-clipper":"犬用爪切り","dog-shampoo":"犬用シャンプー","dog-conditioner":"犬用コンディショナー",
   "dog-toothbrush":"犬用歯ブラシ","dog-toothpaste":"歯磨きジェル・歯磨き粉","dog-dental-chew":"犬用デンタルガム","dog-ear-cleaner":"犬用イヤークリーナー",
-  "dog-harness":"犬用ハーネス",
+  "dog-harness":"犬用ハーネス","dog-lead":"犬用リード","dog-toy":"犬用おもちゃ","dog-winter-wear":"犬の冬服","dog-step":"犬用ステップ・スロープ","dog-carry-bag":"犬用キャリーバッグ・スリング","dog-slow-feeder":"早食い防止フードボウル","dog-floor-slip":"床の滑り止め","dog-paw-care":"犬の肉球ケア",
 };
 
 async function readReviewGroupsFallback(request: Request, env: WorkerEnv, ctx: CacheContext, params: URLSearchParams): Promise<ReviewGroupsFallbackPayload | null> {
