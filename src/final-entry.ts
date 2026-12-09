@@ -1,5 +1,6 @@
 import worker from "./entry";
 import { applyLiveCounts, needsLiveCounts, neutralizeStaleCounts, type LiveCounts } from "./live-counts";
+import { isArticleKind, sourceKindOf } from "./source-kinds";
 import {
   PROFILE_CATEGORIES,
   loadCategoryProfiles,
@@ -39,35 +40,36 @@ const FAVICON_LINKS = `<link rel="icon" type="image/png" sizes="96x96" href="/fa
 <link rel="apple-touch-icon" href="/apple-touch-icon.svg">
 <link rel="manifest" href="/site.webmanifest">`;
 
+// Pages not listed here keep the <title> written in their HTML file.
+// /auto-feeder, /pet-dryer, /dog-nail-grinder and the four brush pages were removed on 2026-10-01 so that the
+// query-matching titles that were live before 2026-09-14 (「〇〇とは？」「選び方」「違い」) are served again.
 const SEO_TITLES: Record<string, string> = {
   "/": "犬用品の公開体験750件を犬種・条件別に比較｜犬体験記",
   "/index": "犬用品の公開体験750件を犬種・条件別に比較｜犬体験記",
-  "/brush-comb": "毛玉・仕上げから選ぶ犬用コーム｜公開レビューの実体験を横断比較",
-  "/brush-slicker": "毛玉・もつれから選ぶ犬用スリッカーブラシ｜複数サイトの実体験を横断比較",
-  "/brush-undercoat": "換毛期・抜け毛から選ぶ犬用アンダーコートブラシ｜複数サイトの実体験を横断比較",
-  "/brush-pin": "犬種・毛質から選ぶ犬用ピンブラシ｜複数サイトの実体験を横断比較",
   "/dog-shampoo": "低刺激・保湿・仕上がりから選ぶ犬用シャンプー｜複数サイトの実体験を横断比較",
   "/dog-conditioner": "毛質・仕上がりから選ぶ犬用コンディショナー｜複数サイトの実体験を横断比較",
   "/dog-nail-clipper": "ギロチン・ニッパーの違いから選ぶ犬用爪切り｜複数サイトの実体験を横断比較",
-  "/dog-nail-grinder": "音・振動・太い爪から選ぶ犬用電動爪やすり｜複数サイトの実体験を横断比較",
   "/dog-clipper": "全身・足裏・怖がり犬から選ぶ犬用バリカン｜複数サイトの実体験を横断比較",
-  "/auto-feeder": "留守番・停電対策・カメラから選ぶ犬用自動給餌器｜複数サイトの実体験を横断比較",
-  "/pet-dryer": "音・乾燥時間から選ぶ犬用ペットドライヤー｜複数サイトの実体験を横断比較",
   "/dog-toothbrush": "小さい口・歯磨き嫌いから選ぶ犬用歯ブラシ｜公開レビューの実体験を横断比較",
   "/dog-toothpaste": "味・香り・歯磨き嫌いから選ぶ犬用歯磨きジェル・歯磨き粉｜公開レビューを横断比較",
   "/dog-dental-chew": "噛む時間・サイズ・カロリーから選ぶ犬用デンタルガム｜公開レビューを横断比較",
   "/dog-ear-cleaner": "垂れ耳・低刺激・耳掃除嫌いから選ぶ犬用イヤークリーナー｜公開レビューを横断比較",
   "/dog-harness": "引っ張り・すっぽ抜け・気管への負担から選ぶ犬用ハーネス｜公開レビューを横断比較",
+  "/dog-step": "段差の高さ・滑り・ずれから選ぶ犬用ステップ・スロープ｜公開レビューを横断比較",
+  "/dog-carry-bag": "スリング・トート・リュックから選ぶ犬用キャリーバッグ｜公開レビューを横断比較",
+  "/dog-toilet-tray": "メッシュ・壁付き・高床式・段差なしから選ぶ犬用トイレトレー｜公開レビューを横断比較",
+  "/dog-drive-box": "箱型・ベッド型・後部座席シート・シートベルトから選ぶ犬のドライブ用品｜公開レビューを横断比較",
 };
 
 const SEO_DESCRIPTIONS: Record<string, string> = {
   "/pet-dryer": "Amazon・楽天など複数サイトの公開口コミ・体験を横断整理。犬種・サイズ・毛質ごとに、風量・音への反応・乾燥時間・ハンズフリーの使いやすさを比較し、うちの子に近い実体験から選べます。",
-  "/brush-slicker": "Amazon・楽天など複数サイトの公開口コミ・体験を横断整理。犬種・毛質ごとに、毛玉・もつれへの使いやすさ、ピンの硬さ、仕上がりを比較し、うちの子に近い実体験から選べます。",
+  "/brush-slicker": "犬用スリッカーブラシとは？細い金属ピンで毛玉・もつれをほぐすブラシです。ソフト・ハードの硬さ、ピンの長さ、コームやピンブラシとの違いを整理し、トイプードル・ポメラニアン・柴犬など犬種が分かる公開口コミから比較できます。",
+  "/brush-pin": "犬用ピンブラシとは？長めの金属ピンで長毛を広く整える、毎日のお手入れ向きのブラシです。スリッカーとの違い、ピンの長さの選び方を整理し、ゴールデン・ポメラニアン・トイプードルなど犬種が分かる公開体験から比較できます。",
   "/brush-undercoat": "楽天レビュー・Xなど複数の公開情報から犬用アンダーコートブラシの体験を横断整理。柴犬・コーギー・レトリバーなどダブルコート犬を中心に、換毛期の抜け毛、下毛の取れ方、嫌がり方、スリッカーとの違いを比較し、うちの子に近い実体験から選べます。",
   "/brush-comb": "楽天レビューなどの公開情報から犬用コームの体験を横断整理。トイプードル・マルチーズなど犬種や毛質ごとに、毛玉・もつれ、スリッカー後の仕上げ、根元確認、顔・足まわりでの使いやすさを比較し、うちの子に近い実体験から選べます。",
   "/dog-shampoo": "楽天・Yahoo!ショッピングなど複数サイトの犬用シャンプーの公開口コミ・体験を横断整理。短毛・長毛など毛質ごとに、低刺激・保湿・香り・泡立ち・すすぎやすさ・仕上がりを比較し、うちの子に近い実体験から選べます。",
   "/dog-conditioner": "Amazon・楽天など複数サイトの犬用コンディショナー・トリートメントの公開口コミ・体験を横断整理。長毛・短毛など毛質ごとに、ふわふわ・しっとり、毛玉、静電気、香りを比較し、うちの子に近い実体験から選べます。",
-  "/dog-nail-clipper": "Amazon・楽天など複数サイトの犬用爪切りの公開口コミ・体験を横断整理。ギロチン・ニッパー・ハサミ式の違い、犬のサイズ、黒い爪、音や衝撃への反応、初心者の使いやすさを比較し、うちの子に近い実体験から選べます。",
+  "/dog-nail-clipper": "犬用爪切り4商品をメーカー・販売元の公表仕様で比較。ZANのギロチン・ニッパー式とPetioのハサミ式について、型番、対応する犬のサイズ、操作の違いを出典付きで整理。公開レビューの感想は仕様情報と分けて紹介します。",
   "/dog-nail-grinder": "Yahoo!ショッピング・海外小売レビュー・Redditなど複数の公開情報から犬用電動爪やすりの体験を横断整理。怖がり犬・黒い爪・大型犬などの条件ごとに、音・振動、削る速さ、太い爪への対応、使いやすさを比較し、うちの子に近い実体験から選べます。",
   "/dog-clipper": "楽天市場・Yahoo!ショッピングなど複数サイトの公開口コミ・体験を横断整理。犬種・年齢ごとに、全身用と足裏・顔まわり用の違い、音・振動、切れ味、怖がり犬やシニア犬での使いやすさを比較し、うちの子に近い実体験から選べます。",
   "/auto-feeder": "Yahoo!ショッピング・楽天市場・メーカー情報・Xなど複数の公開情報を横断整理。犬種・年齢・留守番スタイルごとに、給餌スケジュール、1回量、容量、停電・Wi-Fi切断時の動作、カメラ機能を比較し、うちの子に近い実体験から選べます。",
@@ -76,6 +78,10 @@ const SEO_DESCRIPTIONS: Record<string, string> = {
   "/dog-dental-chew": "楽天市場の公開購入者レビューとメーカー公式情報をもとに、犬用デンタルガム6商品の体験を整理。噛む時間、サイズ、子犬・シニア、口臭ケア、カロリー、丸飲みしやすさなどを比較し、うちの子に近い実体験から選べます。",
   "/dog-ear-cleaner": "楽天市場の公開購入者レビューとメーカー・販売元情報をもとに、犬用イヤークリーナー6商品の体験を整理。垂れ耳、刺激の少なさ、香り、におい・汚れ、耳掃除嫌い、容量などを比較し、うちの子に近い実体験から選べます。",
   "/dog-harness": "楽天市場・Yahoo!ショッピングの公開購入者レビューを生成AIで要約し、犬用ハーネス32商品を整理。運営者が使った体験ではありません。引っ張り癖、後ずさりでのすっぽ抜け、気管・咳への配慮、脇の擦れ、装着のしやすさ、サイズの合わせ方を、犬種や体重が分かる公開レビューから比較できます。",
+  "/dog-step": "楽天市場の公開購入者レビュー118件を生成AIで要約し、ソファやベッド用の犬用ステップ・スロープ12商品を整理。運営者が使った体験ではありません。段差の高さと段数、踏み面の奥行き・幅、表面の滑りやすさ、本体のずれ、クッションの硬さ、カバーの洗いやすさを、犬種や年齢が分かる公開レビューから比較できます。",
+  "/dog-carry-bag": "楽天市場の公開購入者レビュー137件を生成AIで要約し、小型犬用のスリング・トート・リュック型キャリー12商品を整理。運営者が使った体験ではありません。サイズの選び方、移動の長さ、肩や腰への負担、外が見えるかどうか、におい、ファスナーやストッパーなどの細部を、犬種や体重が分かる公開レビューから比較できます。",
+  "/dog-toilet-tray": "楽天市場の公開購入者レビュー128件を生成AIで要約し、メッシュ・壁付き・高床式・段差なしの犬用トイレトレー11商品を整理。運営者が使った体験ではありません。シートを噛む・引き出す子犬、足上げや端でのはみ出し、肉球の足跡、シニア犬の段差など、困りごと別の向き不向きと、壊れた・乗らなかった例を公開レビューから比較できます。",
+  "/dog-drive-box": "楽天市場の公開購入者レビュー124件を生成AIで要約し、犬用ドライブボックス・ドライブベッド・後部座席用ドライブシート・犬用シートベルトの9商品を整理。運営者が使った体験ではありません。車酔いしやすい犬の様子、座席への固定、サイズと車種の相性、飛び出し防止リードの絡まり、におい、大型犬向けの底板などを、犬種や体重が分かる公開レビューから比べられます。",
 };
 
 type RelatedGuideLink = {
@@ -97,34 +103,94 @@ const DISCOVERY_GUIDES: RelatedGuideLink[] = [
   { href: "/breed-toy-poodle", label: "トイプードルの公開体験", note: "犬種欄に明記された体験だけをカテゴリ横断で表示" },
 ];
 
+const TOY_POODLE_GUIDE: RelatedGuideLink = {
+  href: "/breed-toy-poodle",
+  label: "トイプードルの公開体験",
+  note: "犬種欄にトイプードルと明記された体験だけをカテゴリ横断で表示",
+};
+
+const BRUSHING_DISLIKE_GUIDE: RelatedGuideLink = {
+  href: "/dog-brushing-dislike",
+  label: "ブラッシングを嫌がるとき",
+  note: "逃げる・噛む・痛がるときの確認ポイント",
+};
+
+// Guide pages link to each other (never to themselves) so each one is reachable from more than the homepage.
+function discoveryGuidesExcept(href: string): RelatedGuideLink[] {
+  return DISCOVERY_GUIDES.filter((link) => link.href !== href);
+}
+
+const OTHER_GUIDES_TITLE = "ほかの困りごと・犬種から探す";
+
+// Spec-based buying guides (official manufacturer specs, no experience reviews). Linked to each other and from the closest existing pages.
+const CRATE_GUIDE: RelatedGuideLink = { href: "/dog-crate-size-guide", label: "小型犬用ハードクレートの選び方", note: "内寸・入口・持ち運ぶ重さを公式仕様で比較" };
+const GATE_GUIDE: RelatedGuideLink = { href: "/dog-indoor-gate-fit-guide", label: "犬用室内ゲートの選び方", note: "設置幅・足元・すき間を公式仕様で比較" };
+const PET_SHEET_GUIDE: RelatedGuideLink = { href: "/dog-pet-sheet-cost-guide", label: "犬用ペットシーツの選び方", note: "交換枚数と送料込み単価から30日費用を計算" };
+const LEAD_GUIDE: RelatedGuideLink = { href: "/dog-lead-guide", label: "犬のリードの選び方", note: "伸縮・ショルダーを公開レビューから比較" };
+const CARRY_BAG_GUIDE: RelatedGuideLink = { href: "/dog-carry-bag", label: "犬用キャリーバッグ・スリングの比較", note: "スリング・トート・リュックを公開レビューから比較" };
+const TOILET_TRAY_GUIDE: RelatedGuideLink = { href: "/dog-toilet-tray", label: "犬用トイレトレーの比較", note: "メッシュ・壁付き・高床式・段差なしを公開レビューから比較" };
+const DRIVE_GUIDE: RelatedGuideLink = { href: "/dog-drive-box", label: "犬用ドライブボックス・シートの比較", note: "箱型・ベッド型・後部座席シート・シートベルトを公開レビューから比較" };
+const WINTER_WEAR_GUIDE: RelatedGuideLink = { href: "/dog-winter-wear-guide", label: "犬の冬服の選び方", note: "ジャケット・ニット・ベストを公開レビューから比較" };
+const TOY_GUIDE: RelatedGuideLink = { href: "/dog-toy-guide", label: "犬のおもちゃの選び方", note: "知育・ロープ・ボールを公開レビューから比較" };
+const STEP_GUIDE: RelatedGuideLink = { href: "/dog-step", label: "犬用ステップ・スロープの比較", note: "段差の高さ・滑り・ずれを公開レビューから比較" };
+const SLOW_FEEDER_GUIDE: RelatedGuideLink = { href: "/dog-slow-feeder-guide", label: "犬の早食い防止フードボウルの選び方", note: "凹凸・肉球型・迷路タイプを公開レビューから比較" };
+const FLOOR_SLIP_GUIDE: RelatedGuideLink = { href: "/dog-floor-slip-guide", label: "犬の床の滑り止めの選び方", note: "タイルマット・ロールマット・塗るタイプを公開レビューから比較" };
+const PAW_CARE_GUIDE: RelatedGuideLink = { href: "/dog-paw-care-guide", label: "犬の肉球ケアクリーム・バームの選び方", note: "冬の乾燥・舐める子・保管の注意を公開レビューから比較" };
+const RAINCOAT_GUIDE: RelatedGuideLink = { href: "/dog-raincoat-guide", label: "犬のレインコートの選び方", note: "サイズ・着せ方・フードの有無を公開レビューから比較" };
+const TOWEL_GUIDE: RelatedGuideLink = { href: "/dog-towel-dry-guide", label: "犬の吸水タオルの選び方", note: "グローブ付き・大判・サイズ違いを公開レビューから比較" };
+const ELIZABETH_COLLAR_GUIDE: RelatedGuideLink = { href: "/dog-elizabeth-collar-guide", label: "犬のエリザベスカラー・術後服の選び方", note: "布製カラーの長さ・サイズと術後服を公開レビューから比較" };
+const MANNER_WEAR_GUIDE: RelatedGuideLink = { href: "/dog-manner-wear-guide", label: "犬のマナーベルト・マナーパンツの選び方", note: "洗える布タイプのサイズ・吸水量・ずれを公開レビューから比較" };
+const WINTER_BED_GUIDE: RelatedGuideLink = { href: "/dog-winter-bed-guide", label: "犬の冬のあったか寝床の選び方", note: "ホットカーペット・湯たんぽ・もぐれるベッドを公開レビューから比較" };
+const WATER_DISPENSER_GUIDE: RelatedGuideLink = { href: "/dog-water-dispenser-guide", label: "犬の給水器の選び方", note: "タンク式・ケージ取付・ノズル式ボトルを公開レビューから比較" };
+const SHOES_GUIDE: RelatedGuideLink = { href: "/dog-shoes-guide", label: "犬の靴・靴下の選び方", note: "ゴム底シューズ・布ブーツ・滑り止め靴下を公開レビューから比較" };
+const WALK_MANNER_GUIDE: RelatedGuideLink = { href: "/dog-walk-manner-guide", label: "犬の散歩のマナー用品の選び方", note: "うんち処理袋・防臭袋・おしっこ用ボトルを公開レビューから比較" };
+const BUYING_GUIDES_TITLE = "あわせて読みたい購入ガイド";
+
 const RELATED_GUIDES: Record<string, RelatedGuideConfig> = {
   "/": { title: "困りごと・犬種から探す", links: DISCOVERY_GUIDES },
   "/index": { title: "困りごと・犬種から探す", links: DISCOVERY_GUIDES },
   "/review-search": { title: "条件検索とあわせて見る", links: DISCOVERY_GUIDES },
-  "/dog-size": {
-    title: "犬種からも探す",
-    links: [
-      { href: "/breed-toy-poodle", label: "トイプードルの公開体験", note: "犬種欄にトイプードルと明記された体験だけを見る" },
-    ],
-  },
+  "/review-insights": { title: "困りごと・犬種から探す", links: DISCOVERY_GUIDES },
+  "/dog-size": { title: "困りごと・犬種からも探す", links: [...DISCOVERY_GUIDES, CRATE_GUIDE] },
+  "/dog-crate-size-guide": { title: BUYING_GUIDES_TITLE, links: [GATE_GUIDE, PET_SHEET_GUIDE, WINTER_BED_GUIDE] },
+  "/dog-winter-wear-guide": { title: "犬用品の選び方（購入ガイド）", links: [WINTER_BED_GUIDE, PAW_CARE_GUIDE] },
+  "/dog-indoor-gate-fit-guide": { title: BUYING_GUIDES_TITLE, links: [CRATE_GUIDE, PET_SHEET_GUIDE] },
+  "/dog-pet-sheet-cost-guide": { title: BUYING_GUIDES_TITLE, links: [CRATE_GUIDE, GATE_GUIDE, TOILET_TRAY_GUIDE, MANNER_WEAR_GUIDE] },
+  "/dog-harness": { title: "犬用品の選び方（購入ガイド）", links: [GATE_GUIDE, LEAD_GUIDE, TOY_GUIDE, WINTER_WEAR_GUIDE, PAW_CARE_GUIDE, RAINCOAT_GUIDE, WALK_MANNER_GUIDE] },
+  "/dog-step": { title: "犬用品の選び方（購入ガイド）", links: [GATE_GUIDE, CRATE_GUIDE, FLOOR_SLIP_GUIDE, PAW_CARE_GUIDE, ELIZABETH_COLLAR_GUIDE, SHOES_GUIDE] },
+  "/dog-carry-bag": { title: "犬用品の選び方（購入ガイド）", links: [CRATE_GUIDE, LEAD_GUIDE, DRIVE_GUIDE] },
+  "/dog-drive-box": { title: "犬用品の選び方（購入ガイド）", links: [CARRY_BAG_GUIDE, CRATE_GUIDE] },
+  "/dog-toilet-tray": { title: "犬用品の選び方（購入ガイド）", links: [PET_SHEET_GUIDE, CRATE_GUIDE, FLOOR_SLIP_GUIDE] },
+  "/auto-feeder": { title: "犬用品の選び方（購入ガイド）", links: [PET_SHEET_GUIDE, SLOW_FEEDER_GUIDE, WATER_DISPENSER_GUIDE] },
+  "/dog-slow-feeder-guide": { title: "犬用品の選び方（購入ガイド）", links: [WATER_DISPENSER_GUIDE, PET_SHEET_GUIDE] },
+  "/dog-brushing-dislike": { title: OTHER_GUIDES_TITLE, links: discoveryGuidesExcept("/dog-brushing-dislike") },
+  "/dog-nail-care-dislike": { title: OTHER_GUIDES_TITLE, links: discoveryGuidesExcept("/dog-nail-care-dislike") },
+  "/dog-toothbrushing-dislike": { title: OTHER_GUIDES_TITLE, links: discoveryGuidesExcept("/dog-toothbrushing-dislike") },
+  "/dog-home-shampoo-guide": { title: OTHER_GUIDES_TITLE, links: discoveryGuidesExcept("/dog-home-shampoo-guide") },
+  "/breed-toy-poodle": { title: "困りごとからも探す", links: discoveryGuidesExcept("/breed-toy-poodle") },
   "/brush-guide": {
     title: "ブラッシング・お手入れで困ったら",
     links: [
       { href: "/dog-brushing-dislike", label: "ブラッシングを嫌がるとき", note: "嫌がり方から原因とブラシ選びを整理" },
       { href: "/dog-home-shampoo-guide", label: "おうちシャンプーの手順", note: "洗う前のブラッシングから乾燥まで確認" },
+      TOY_POODLE_GUIDE,
     ],
   },
   "/brush-slicker": {
     title: "ブラッシングで困ったら",
-    links: [{ href: "/dog-brushing-dislike", label: "ブラッシングを嫌がるとき", note: "逃げる・噛む・痛がるときの確認ポイント" }],
+    links: [BRUSHING_DISLIKE_GUIDE, TOY_POODLE_GUIDE],
   },
   "/brush-pin": {
     title: "ブラッシングで困ったら",
-    links: [{ href: "/dog-brushing-dislike", label: "ブラッシングを嫌がるとき", note: "逃げる・噛む・痛がるときの確認ポイント" }],
+    links: [BRUSHING_DISLIKE_GUIDE, TOY_POODLE_GUIDE],
   },
   "/brush-comb": {
     title: "ブラッシングで困ったら",
-    links: [{ href: "/dog-brushing-dislike", label: "ブラッシングを嫌がるとき", note: "逃げる・噛む・痛がるときの確認ポイント" }],
+    links: [BRUSHING_DISLIKE_GUIDE, TOY_POODLE_GUIDE],
+  },
+  "/dog-clipper": {
+    title: "犬種からも探す",
+    links: [TOY_POODLE_GUIDE],
   },
   "/brush-undercoat": {
     title: "ブラッシングで困ったら",
@@ -152,7 +218,10 @@ const RELATED_GUIDES: Record<string, RelatedGuideConfig> = {
   },
   "/dog-shampoo": {
     title: "おうちシャンプーの流れも確認",
-    links: [{ href: "/dog-home-shampoo-guide", label: "犬のおうちシャンプー手順", note: "ブラッシングから洗浄、コンディショナー、乾燥まで" }],
+    links: [
+      { href: "/dog-home-shampoo-guide", label: "犬のおうちシャンプー手順", note: "ブラッシングから洗浄、コンディショナー、乾燥まで" },
+      TOY_POODLE_GUIDE,
+    ],
   },
   "/dog-conditioner": {
     title: "おうちシャンプーの流れも確認",
@@ -160,7 +229,7 @@ const RELATED_GUIDES: Record<string, RelatedGuideConfig> = {
   },
   "/pet-dryer": {
     title: "おうちシャンプーの流れも確認",
-    links: [{ href: "/dog-home-shampoo-guide", label: "犬のおうちシャンプー手順", note: "ブラッシングから洗浄、コンディショナー、乾燥まで" }],
+    links: [{ href: "/dog-home-shampoo-guide", label: "犬のおうちシャンプー手順", note: "ブラッシングから洗浄、コンディショナー、乾燥まで" }, TOWEL_GUIDE],
   },
 };
 
@@ -268,9 +337,11 @@ async function readReviewSearchFallback(request: Request, env: WorkerEnv, ctx: C
 }
 
 function renderReviewSource(row: ReviewFallbackRow) {
-  const url = row.source_check?.url || row.source_url || "";
+  // Site-internal sources were stored as "/pet-dryer.html"; link to the canonical extensionless URL, not a 301.
+  const url = (row.source_check?.url || row.source_url || "").replace(/^(\/[a-z0-9-]+)\.html(?=$|[?#])/i, "$1");
   if (!/^https?:\/\//i.test(url) && !url.startsWith("/")) return "";
-  const label = row.source_type === "existing_article_summary" && url.startsWith("/") ? "元にしたサイト内記事を見る →" : row.source_check?.url ? "確認できた投稿のあるページを見る ↗" : "確認元（レビュー一覧）を見る ↗";
+  const articleInfo = sourceKindOf(row);
+  const label = isArticleKind(articleInfo.kind) ? articleInfo.linkLabel : row.source_check?.url ? "確認できた投稿のあるページを見る ↗" : "確認元（レビュー一覧）を見る ↗";
   const attrs = /^https?:\/\//i.test(url) ? ' target="_blank" rel="noopener noreferrer nofollow"' : "";
   return '<div class="source"><a href="' + escapeHtml(url) + '"' + attrs + '>' + label + '</a></div>';
 }
@@ -279,7 +350,8 @@ const ARTICLE_KIND_LABEL = "サイト内記事の再整理";
 
 function renderReviewFallbackCard(row: ReviewFallbackRow) {
   const breed = row.dog_breed?.trim() || "犬種情報なし";
-  const kind = row.source_type === "existing_article_summary" ? `<div class="kind">${ARTICLE_KIND_LABEL}（他サイトの体験ではありません）</div>` : "";
+  const articleInfo = sourceKindOf(row);
+  const kind = isArticleKind(articleInfo.kind) ? `<div class="kind">${escapeHtml(articleInfo.label)}</div>` : "";
   return `<article class="card" data-static-review-card>
 <div class="product">${escapeHtml(row.product_name || "犬用品")}</div>
 <div class="dog">${escapeHtml(breed)}</div>
@@ -392,7 +464,7 @@ const CATEGORY_LABELS: Record<string,string> = {
   "brush-slicker":"スリッカーブラシ","brush-pin":"ピンブラシ","brush-undercoat":"アンダーコート用ブラシ","brush-comb":"犬用コーム",
   "nail-grinder":"電動爪やすり","nail-clipper":"犬用爪切り","dog-shampoo":"犬用シャンプー","dog-conditioner":"犬用コンディショナー",
   "dog-toothbrush":"犬用歯ブラシ","dog-toothpaste":"歯磨きジェル・歯磨き粉","dog-dental-chew":"犬用デンタルガム","dog-ear-cleaner":"犬用イヤークリーナー",
-  "dog-harness":"犬用ハーネス",
+  "dog-harness":"犬用ハーネス","dog-lead":"犬用リード","dog-toy":"犬用おもちゃ","dog-winter-wear":"犬の冬服","dog-step":"犬用ステップ・スロープ","dog-carry-bag":"犬用キャリーバッグ・スリング","dog-toilet-tray":"犬用トイレトレー","dog-drive":"犬用ドライブボックス・シート","dog-manner-wear":"犬のマナーベルト・マナーパンツ","dog-slow-feeder":"早食い防止フードボウル","dog-floor-slip":"床の滑り止め","dog-waterer":"犬の給水器","dog-paw-care":"犬の肉球ケア","dog-walk-manner":"散歩のマナー用品","dog-shoes":"犬の靴・靴下","dog-winter-bed":"冬の寝床・あったかベッド","dog-raincoat":"犬のレインコート","dog-elizabeth-collar":"犬のエリザベスカラー・術後服","dog-towel":"犬の吸水タオル",
 };
 
 async function readReviewGroupsFallback(request: Request, env: WorkerEnv, ctx: CacheContext, params: URLSearchParams): Promise<ReviewGroupsFallbackPayload | null> {
@@ -407,9 +479,14 @@ async function readReviewGroupsFallback(request: Request, env: WorkerEnv, ctx: C
   } catch { ctx.degraded = true; return null; }
 }
 
+function articleShortTag(row: { source_type?: string | null; source_url?: string | null }) {
+  const info = sourceKindOf(row);
+  return isArticleKind(info.kind) ? "［" + escapeHtml(info.short) + "］" : "";
+}
+
 function renderGroupReviewSamples(group: ReviewGroupFallback) {
   return (group.reviews || []).slice(0, 2).map((review) =>
-    '<div class="excerpt">' + (review.source_type === "existing_article_summary" ? "［" + ARTICLE_KIND_LABEL + "］" : "") + escapeHtml(review.summary || "") + (review.source_check ? "［" + escapeHtml(review.source_check.short) + "］" : "") + "</div>"
+    '<div class="excerpt">' + articleShortTag(review) + escapeHtml(review.summary || "") + (review.source_check ? "［" + escapeHtml(review.source_check.short) + "］" : "") + "</div>"
   ).join("");
 }
 
@@ -442,7 +519,7 @@ async function integrateBreedFallback(request: Request, html: string, env: Worke
   if (!payload) return html;
   const cards = (payload.groups || []).slice(0,6).map((group) => {
     const category = group.category || "";
-    const samples = (group.reviews || []).slice(0,2).map((review) => '<div class="experience">' + escapeHtml(review.dog_breed || "犬種情報なし") + "｜" + (review.source_type === "existing_article_summary" ? "［" + ARTICLE_KIND_LABEL + "］" : "") + escapeHtml(review.summary || "") + (review.source_check ? "［" + escapeHtml(review.source_check.short) + "］" : "") + "</div>").join("");
+    const samples = (group.reviews || []).slice(0,2).map((review) => '<div class="experience">' + escapeHtml(review.dog_breed || "犬種情報なし") + "｜" + articleShortTag(review) + escapeHtml(review.summary || "") + (review.source_check ? "［" + escapeHtml(review.source_check.short) + "］" : "") + "</div>").join("");
     return '<article class="category" data-static-breed-card><div class="category-head"><h3>' + escapeHtml(group.product_name || "犬用品") + '</h3><span class="category-count">' + (Number(group.count) || 0) + '件</span></div><span class="category-count">' + escapeHtml(CATEGORY_LABELS[category] || category) + "</span>" + samples + '<a class="article-link" href="/review-search?category=' + encodeURIComponent(category) + "&breed=" + encodeURIComponent("トイプードル") + '">この条件の体験を見る →</a></article>';
   }).join("");
   html = html.replace('<b id="reviewCount">…</b>', '<b id="reviewCount" data-static-breed-count>' + (Number(payload.count) || 0) + "</b>");
@@ -528,6 +605,42 @@ function integrateInternalLinks(request: Request, html: string) {
 
   if (html.includes("</main>")) return html.replace("</main>", `${section}\n</main>`);
   return html.replace("</body>", `${section}\n</body>`);
+}
+
+// FAQPage structured data built only from the FAQ that is visible on the page (no extra Q&A).
+const FAQ_SCHEMA_PAGES = new Set(["/brush-pin", "/brush-slicker", "/brush-undercoat", "/brush-comb"]);
+
+function plainText(fragment: string) {
+  return fragment
+    .replace(/<[^>]+>/g, "")
+    .replaceAll("&nbsp;", " ")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#039;", "'")
+    .replaceAll("&amp;", "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function integrateFaqSchema(request: Request, html: string) {
+  const pathname = new URL(request.url).pathname.replace(/\.html$/, "");
+  if (!FAQ_SCHEMA_PAGES.has(pathname) || html.includes("data-inu-faq-schema")) return html;
+  const items = [...html.matchAll(/<details class="faq-item"><summary>([\s\S]*?)<\/summary><div class="faq-answer">([\s\S]*?)<\/div><\/details>/g)]
+    .map(([, question, answer]) => ({ question: plainText(question), answer: plainText(answer) }))
+    .filter(({ question, answer }) => question && answer);
+  if (!items.length) return html;
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  };
+  const json = JSON.stringify(schema).replaceAll("<", "\\u003c");
+  return html.replace("</head>", `<script type="application/ld+json" data-inu-faq-schema>${json}</script>\n</head>`);
 }
 
 function integrateFavicons(html: string) {
@@ -624,8 +737,10 @@ async function integrateCountNote(request: Request, html: string, ctx: CacheCont
   try {
     const fragment = await (async () => {
       const data = (await readSiteSummary(ctx))?.breakdown;
-      if (!data || !data.article) return "";
-      return `<p data-inu-count-note style="font-size:13px;line-height:1.7;margin:10px 0 0;opacity:.9">件数の内訳：他サイトに公開されたレビュー等の要約が${data.external}件、サイト内の記事を再整理したものが${data.article}件（合計${data.total}件）です。サイト内記事の再整理は他サイトの体験ではないため、体験の横に印を付けています。<a href="/editorial-policy" style="color:inherit;text-decoration:underline">くわしく</a></p>`;
+      if (!data || (!data.article && !data.externalArticle)) return "";
+      const externalPart = data.externalArticle ? `外部の記事（個人ブログ・ブランドや販売元のサイト）の要約が${data.externalArticle}件、` : "";
+      const externalNote = data.externalArticle ? "外部の記事は飼い主の購入レビューではなく、" : "";
+      return `<p data-inu-count-note style="font-size:13px;line-height:1.7;margin:10px 0 0;opacity:.9">件数の内訳：他サイトに公開されたレビュー等の要約が${data.external}件、${externalPart}サイト内の記事を再整理したものが${data.article}件（合計${data.total}件）です。${externalNote}サイト内記事の再整理は他サイトの体験ではないため、体験の横に印を付けています。<a href="/editorial-policy" style="color:inherit;text-decoration:underline">くわしく</a></p>`;
     })();
     return fragment ? html.replace("</h1>", `</h1>\n${fragment}`) : html;
   } catch {
@@ -660,6 +775,7 @@ export default {
 
     let html = integrateEarCleaner(request, await response.text());
     html = integrateInternalLinks(request, html);
+    html = integrateFaqSchema(request, html);
     html = integrateFavicons(html);
     html = integrateSeoTitle(request, html);
     html = integrateSeoDescription(request, html);
