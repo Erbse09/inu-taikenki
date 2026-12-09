@@ -483,3 +483,25 @@ test('dog-elizabeth-collar-guide: canonical, one h1, PR line, every Amazon link 
   assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-elizabeth-collar">'),'finder option');
   assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-elizabeth-collar":"犬のエリザベスカラー・術後服"'),'category label');
 });
+
+test('dog-towel-dry-guide: canonical, one h1, PR line, every Amazon link tagged and sponsored, wired into sitemap/routing/home/finder',()=>{
+  const slug='dog-towel-dry-guide';
+  const html=readFileSync(`public/${slug}.html`,'utf8');
+  assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,'h1');
+  assert(html.includes(`<link rel="canonical" href="https://inu-taikenki.com/${slug}">`),'canonical');
+  assert(html.includes(`<meta property="og:url" content="https://inu-taikenki.com/${slug}">`),'og:url');
+  assert(html.includes('data-pr-disclosure')&&html.includes('プロモーション'),'PR line');
+  const amazon=[...html.matchAll(/<a [^>]*href="(https:\/\/www\.amazon\.co\.jp\/[^"]+)"[^>]*>/g)];
+  assert.equal(amazon.length,3,'one Amazon link per product');
+  for(const m of amazon){assert(m[1].includes('tag=100things-22'),'affiliate tag');assert(/rel="sponsored noopener"/.test(m[0]),'rel sponsored');}
+  assert(!/data-db-review-browser|AggregateRating|ratingValue|おすすめ1位/.test(html),'no review browser / rating schema / ranking claims');
+  assert(!/amazon\.co\.jp\/product-reviews/.test(html),'no Amazon review source');
+  assert(!/実体験/.test(html),'review summaries are not first-hand experience');
+  assert(!/治る|治療できる|必ず|効果が保証/.test(html),'no medical efficacy claims');
+  assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
+  const wrangler=readFileSync('wrangler.jsonc','utf8');
+  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
+  assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-towel">'),'finder option');
+  assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-towel":"犬の吸水タオル"'),'category label');
+});
