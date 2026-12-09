@@ -140,6 +140,7 @@ const RAINCOAT_GUIDE: RelatedGuideLink = { href: "/dog-raincoat-guide", label: "
 const TOWEL_GUIDE: RelatedGuideLink = { href: "/dog-towel-dry-guide", label: "犬の吸水タオルの選び方", note: "グローブ付き・大判・サイズ違いを公開レビューから比較" };
 const ELIZABETH_COLLAR_GUIDE: RelatedGuideLink = { href: "/dog-elizabeth-collar-guide", label: "犬のエリザベスカラー・術後服の選び方", note: "布製カラーの長さ・サイズと術後服を公開レビューから比較" };
 const MANNER_WEAR_GUIDE: RelatedGuideLink = { href: "/dog-manner-wear-guide", label: "犬のマナーベルト・マナーパンツの選び方", note: "洗える布タイプのサイズ・吸水量・ずれを公開レビューから比較" };
+const WINTER_BED_GUIDE: RelatedGuideLink = { href: "/dog-winter-bed-guide", label: "犬の冬のあったか寝床の選び方", note: "ホットカーペット・湯たんぽ・もぐれるベッドを公開レビューから比較" };
 const BUYING_GUIDES_TITLE = "あわせて読みたい購入ガイド";
 
 const RELATED_GUIDES: Record<string, RelatedGuideConfig> = {
@@ -148,7 +149,8 @@ const RELATED_GUIDES: Record<string, RelatedGuideConfig> = {
   "/review-search": { title: "条件検索とあわせて見る", links: DISCOVERY_GUIDES },
   "/review-insights": { title: "困りごと・犬種から探す", links: DISCOVERY_GUIDES },
   "/dog-size": { title: "困りごと・犬種からも探す", links: [...DISCOVERY_GUIDES, CRATE_GUIDE] },
-  "/dog-crate-size-guide": { title: BUYING_GUIDES_TITLE, links: [GATE_GUIDE, PET_SHEET_GUIDE] },
+  "/dog-crate-size-guide": { title: BUYING_GUIDES_TITLE, links: [GATE_GUIDE, PET_SHEET_GUIDE, WINTER_BED_GUIDE] },
+  "/dog-winter-wear-guide": { title: "犬用品の選び方（購入ガイド）", links: [WINTER_BED_GUIDE, PAW_CARE_GUIDE] },
   "/dog-indoor-gate-fit-guide": { title: BUYING_GUIDES_TITLE, links: [CRATE_GUIDE, PET_SHEET_GUIDE] },
   "/dog-pet-sheet-cost-guide": { title: BUYING_GUIDES_TITLE, links: [CRATE_GUIDE, GATE_GUIDE, TOILET_TRAY_GUIDE, MANNER_WEAR_GUIDE] },
   "/dog-harness": { title: "犬用品の選び方（購入ガイド）", links: [GATE_GUIDE, LEAD_GUIDE, TOY_GUIDE, WINTER_WEAR_GUIDE, PAW_CARE_GUIDE, RAINCOAT_GUIDE] },
@@ -454,7 +456,7 @@ const CATEGORY_LABELS: Record<string,string> = {
   "brush-slicker":"スリッカーブラシ","brush-pin":"ピンブラシ","brush-undercoat":"アンダーコート用ブラシ","brush-comb":"犬用コーム",
   "nail-grinder":"電動爪やすり","nail-clipper":"犬用爪切り","dog-shampoo":"犬用シャンプー","dog-conditioner":"犬用コンディショナー",
   "dog-toothbrush":"犬用歯ブラシ","dog-toothpaste":"歯磨きジェル・歯磨き粉","dog-dental-chew":"犬用デンタルガム","dog-ear-cleaner":"犬用イヤークリーナー",
-  "dog-harness":"犬用ハーネス","dog-lead":"犬用リード","dog-toy":"犬用おもちゃ","dog-winter-wear":"犬の冬服","dog-step":"犬用ステップ・スロープ","dog-carry-bag":"犬用キャリーバッグ・スリング","dog-toilet-tray":"犬用トイレトレー","dog-drive":"犬用ドライブボックス・シート","dog-manner-wear":"犬のマナーベルト・マナーパンツ","dog-slow-feeder":"早食い防止フードボウル","dog-floor-slip":"床の滑り止め","dog-paw-care":"犬の肉球ケア","dog-raincoat":"犬のレインコート","dog-elizabeth-collar":"犬のエリザベスカラー・術後服","dog-towel":"犬の吸水タオル",
+  "dog-harness":"犬用ハーネス","dog-lead":"犬用リード","dog-toy":"犬用おもちゃ","dog-winter-wear":"犬の冬服","dog-step":"犬用ステップ・スロープ","dog-carry-bag":"犬用キャリーバッグ・スリング","dog-toilet-tray":"犬用トイレトレー","dog-drive":"犬用ドライブボックス・シート","dog-manner-wear":"犬のマナーベルト・マナーパンツ","dog-slow-feeder":"早食い防止フードボウル","dog-floor-slip":"床の滑り止め","dog-paw-care":"犬の肉球ケア","dog-winter-bed":"冬の寝床・あったかベッド","dog-raincoat":"犬のレインコート","dog-elizabeth-collar":"犬のエリザベスカラー・術後服","dog-towel":"犬の吸水タオル",
 };
 
 async function readReviewGroupsFallback(request: Request, env: WorkerEnv, ctx: CacheContext, params: URLSearchParams): Promise<ReviewGroupsFallbackPayload | null> {
