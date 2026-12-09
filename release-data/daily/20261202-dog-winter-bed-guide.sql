@@ -1,0 +1,90 @@
+-- 毎日小記事（2026-12-02）：犬の冬のあったか寝床（/dog-winter-bed-guide）
+-- 変更理由：小記事「犬の冬のあったか寝床の選び方」の商品5件と、楽天市場の公開購入者レビュー28件の要約を追加する（追加のみ）。
+-- 出典：各商品の楽天市場レビュー一覧ページ1ページ目。Amazonのレビューは使わない。
+-- 出典ID：簡易方式（本文の指紋なし）28行すべて。形式 商品コード:投稿日:表示名ハッシュ8桁:o注文日:s星の数。表示名（「さん」付きの表示のまま）のsha256先頭8桁のみ保存し、表示名そのものは保存しない。
+-- 想定追加件数：products 5 / reviews 28 / review_sources 28。
+-- 重複回避：商品は INSERT OR IGNORE。口コミは同一商品・同一要約があれば挿入しない。review_sources は (platform, source_review_id) が一意。
+-- 再確認：登録する28件すべて（100%）を、別の取得（プロンプトを変えた再取得）で開き直して、投稿日・星の数・表示名・注文日・内容の要点を照合。星の数が食い違った1件（アイリスオーヤマ PHK-M・2019/02/15 のチワワのパピーの投稿。2回は星5、1回は星4と読めた）は登録候補から外した。
+-- 原文（逐語）はどこにも保存しない。要約は生成AI（Claude）が出典ページで読めた本文から作成。
+
+INSERT OR IGNORE INTO products (id, name, category, affiliate_url, active) VALUES ('iris-pet-hot-carpet-phk-m', 'アイリスオーヤマ ペット用ホットカーペット 角型 Mサイズ PHK-M', 'dog-winter-bed', 'https://www.amazon.co.jp/s?k=%E3%82%A2%E3%82%A4%E3%83%AA%E3%82%B9%E3%82%AA%E3%83%BC%E3%83%A4%E3%83%9E+%E3%83%9A%E3%83%83%E3%83%88%E7%94%A8%E3%83%9B%E3%83%83%E3%83%88%E3%82%AB%E3%83%BC%E3%83%9A%E3%83%83%E3%83%88+PHK-M&tag=100things-22', 1);
+INSERT OR IGNORE INTO products (id, name, category, affiliate_url, active) VALUES ('photon-pet-hot-mat-s-l', 'ペット用 光電子ホットマット S〜L（電源不要・コードレス・洗える）', 'dog-winter-bed', 'https://www.amazon.co.jp/s?k=%E3%83%9A%E3%83%83%E3%83%88%E7%94%A8+%E5%85%89%E9%9B%BB%E5%AD%90%E3%83%9E%E3%83%83%E3%83%88+%E7%8A%AC+%E9%9B%BB%E6%BA%90%E4%B8%8D%E8%A6%81+%E3%82%B3%E3%83%BC%E3%83%89%E3%83%AC%E3%82%B9&tag=100things-22', 1);
+INSERT OR IGNORE INTO products (id, name, category, affiliate_url, active) VALUES ('doggyman-hot-home-microwave', 'ドギーマン HOT HOME レンジでチンしてぽっかぽか（犬猫用ヒーター）', 'dog-winter-bed', 'https://www.amazon.co.jp/s?k=%E3%83%89%E3%82%AE%E3%83%BC%E3%83%9E%E3%83%B3+HOT+HOME+%E3%83%AC%E3%83%B3%E3%82%B8%E3%81%A7%E3%83%81%E3%83%B3%E3%81%97%E3%81%A6%E3%81%BD%E3%81%A3%E3%81%8B%E3%81%BD%E3%81%8B&tag=100things-22', 1);
+INSERT OR IGNORE INTO products (id, name, category, affiliate_url, active) VALUES ('emoul-nedokko-mogura-bed', 'エムール ねどっこ（もぐれるクッションベッド・犬猫用）', 'dog-winter-bed', 'https://www.amazon.co.jp/s?k=%E3%82%A8%E3%83%A0%E3%83%BC%E3%83%AB+%E3%81%AD%E3%81%A9%E3%81%A3%E3%81%93+%E7%8A%AC+%E3%82%AF%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%99%E3%83%83%E3%83%89&tag=100things-22', 1);
+INSERT OR IGNORE INTO products (id, name, category, affiliate_url, active) VALUES ('seikatsu-sozoya-dome-kamakura-s', 'ドーム型ペットベッド かまくら カーテン付き Sサイズ（生活創造屋）', 'dog-winter-bed', 'https://www.amazon.co.jp/s?k=%E3%83%89%E3%83%BC%E3%83%A0%E5%9E%8B+%E3%83%9A%E3%83%83%E3%83%88%E3%83%99%E3%83%83%E3%83%89+%E3%81%8B%E3%81%BE%E3%81%8F%E3%82%89+%E3%82%AB%E3%83%BC%E3%83%86%E3%83%B3%E4%BB%98%E3%81%8D+%E7%8A%AC&tag=100things-22', 1);
+
+WITH new_reviews(product_id,dog_breed,dog_size,coat_type,needs,summary,source_type,source_url) AS (
+VALUES
+('iris-pet-hot-carpet-phk-m','トイプードル',NULL,NULL,NULL,'冬の夜にクレートで寝つけず鳴いていた1歳のオスのトイプードルのために購入。クレートの中に収まる大きさで、配線がガードされているため噛む犬でも問題なく使えているという。温度は2段階あり、高いほうで使うと夜はぐっすり眠るようになった。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/256437_10031822/1.1/'),
+('iris-pet-hot-carpet-phk-m','チワワ',NULL,NULL,'senior','15歳・2.5kgの老犬チワワの家の例。ケージの中に置いたのに数日はトイレシートの上で寝ていて、確かめると温まっておらず、壊れたと思ったと書いている。その後は手づくりのカバーをかけ、弱と強を切り替えながら、夜は強で使用。昼も夜もその上でくつろいでいる。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/256437_10031822/1.1/'),
+('iris-pet-hot-carpet-phk-m',NULL,NULL,NULL,NULL,'こたつや布団に自分から入ってくる小型犬のために購入。あたたかい面が広く、体をのばして寝られたと評価している。犬種や年齢の記載はない。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/256437_10031822/1.1/'),
+('iris-pet-hot-carpet-phk-m','トイプードル',NULL,NULL,NULL,'5歳のトイプードルの飼い主の投稿。留守番のあいだ、ほとんどこの上から動かないほど気に入っている様子で、とても満足しているという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/256437_10031822/1.1/'),
+('photon-pet-hot-mat-s-l','マルチーズ',NULL,NULL,NULL,'ベッドの上に敷いて使い、3.4kgのマルチーズがすぐ気に入ったため、交換用にもう1枚買い足した。薄くて柔らかく、洗ってもすぐ乾いてへたりにくいという評価。ただ暖かさそのものの感想は書かれておらず、夏も使い続けるつもりだそう。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/217341_10002155/1.1/'),
+('photon-pet-hot-mat-s-l',NULL,NULL,NULL,NULL,'思ったより薄いマットだったが、犬は気持ちよさそうに寝ている。丸洗いできて乾きも早いので、色違いで2枚そろえた。冬の暖房対策に役立ちそうだと期待している。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/217341_10002155/1.1/'),
+('photon-pet-hot-mat-s-l',NULL,NULL,NULL,'puppy','Mサイズ（50×60cm）を子犬のゲージに入れた例。薄さが少し心配だったものの、夜はよく眠ってくれた。洗っても比較的早く乾くので、よいマットだと感じている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/217341_10002155/1.1/'),
+('photon-pet-hot-mat-s-l','アメリカン・コッカー・スパニエル',NULL,NULL,NULL,'アメリカン・コッカー・スパニエルの家で、防寒のために夜のクレートへ敷いた。Mサイズ。マットの上でちゃんと寝てくれるので、気に入ったのだろうと受け止めている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/217341_10002155/1.1/'),
+('photon-pet-hot-mat-s-l',NULL,NULL,NULL,'puppy','生後1か月の子犬のために購入。さらっとした生地で、暖かいのかは半信半疑だったが、子犬は気持ちよさそうに寝た。ペットヒーターの上に重ねて使うと暖かさが増して助かるという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/217341_10002155/1.1/'),
+('photon-pet-hot-mat-s-l',NULL,NULL,NULL,NULL,'噛んでぼろぼろにされないか心配していたが、そうはならなかった。マットの上で粗相をしても撥水性のおかげですぐきれいになった。愛犬にはやや小さく、一回り大きいサイズがほしいという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/217341_10002155/1.1/'),
+('doggyman-hot-home-microwave',NULL,NULL,NULL,NULL,'乾燥が気になる愛犬のために、保温力が弱い普通の湯たんぽの代わりに選んだ。レンジから出した直後はそこまで熱く感じないが、暖かさは朝まで続いたという。ただカバーをつけても本体が硬く、犬はとまどっている様子で、慣れてくれることを期待している。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/253099_10022161/1.1/'),
+('doggyman-hot-home-microwave','トイプードル',NULL,NULL,'puppy','7か月のトイプードルの家で、ドーム型のベッドは壁を噛まれて中身を出されたため、おもちゃになりにくそうなこちらを選んだ。結局こちらも遊ばれたが、誤飲につながりそうな部分が少なく安心できた。700Wで4分温めて約6時間、その後も1時間ほどじんわり暖かい。コードがない点も安全面でよいと感じている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/253099_10022161/1.1/'),
+('doggyman-hot-home-microwave',NULL,NULL,NULL,'multi','先住犬がいる多頭の家で、電源式とレンジ式を併用していたが、安全面からレンジ式を買い足した。以前の品よりカバーが一回り大きく、中身にゆとりがある。デザインは前のブラウン水玉のほうが好み。夜中から朝まで暖かさが続かないとも書いている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/253099_10022161/1.1/'),
+('doggyman-hot-home-microwave',NULL,NULL,NULL,NULL,'留守番と就寝用に買った小型犬の例。本体がしっかりしていて、かじられてもびくともしない一方、カバーのファスナーはかじられた。温める準備を始めると、レンジの前で待つほど暖かさを分かっている様子で、買ってよかったという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/253099_10022161/1.1/'),
+('doggyman-hot-home-microwave',NULL,NULL,NULL,'mischief','犬には使えなかった、という投稿。もこもこのカバーだけでなく、本体の突起までかじり始めたため。今年は自分の座椅子の背中に入れて使っていて、犬が落ち着いて噛まなくなる日を期待している。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/253099_10022161/1.1/'),
+('doggyman-hot-home-microwave','チワワ',NULL,NULL,'mischief','出かける前に温めて置くと8時間ほど暖かく、チワワは気持ちよさそうに寝ている。いたずら好きで、カバーのチャックを開けて遊んでしまうことがあるという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/253099_10022161/1.1/'),
+('emoul-nedokko-mogura-bed','パピヨン',NULL,NULL,NULL,'3.4kgのパピヨンにMサイズを買った例。口を絞って筒状にすると、愛犬が中に入って落ち着いたという。ただ写真のようにはきれいに絞れず、小型犬にはMが大きいかもしれないと感じて、膝掛けや小さな布団でまわりの空間を埋めている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/355438_10000376/1.1/'),
+('emoul-nedokko-mogura-bed',NULL,NULL,NULL,NULL,'冬の寝床にしようと買ったが、愛犬は寝床としては気に入らなかった。今はリビングに広げて、くつろぐ場所として使っている。それでも評価は星5をつけている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/355438_10000376/1.1/'),
+('emoul-nedokko-mogura-bed','トイプードル',NULL,NULL,NULL,'Mが売り切れだったためLサイズを買ったトイプードルの家。結果的にLでよかったと感じていて、サークルの中に置くと、すぐに大の字になってくつろいだという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/355438_10000376/1.1/'),
+('emoul-nedokko-mogura-bed',NULL,NULL,NULL,NULL,'広げた状態で使っていて、ふわふわ感が気に入られたのか、よくごろごろしている。眠いときに前足でほりほりする動きがあるが、今のところ破れる気配はない。巾着のように絞るのはうまくできなかったが、犬が使っているので問題ないという評価。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/355438_10000376/1.1/'),
+('emoul-nedokko-mogura-bed','ポメラニアン',NULL,NULL,NULL,'7kgのポメラニアンにLサイズ。開封するとすぐ横になった。広げても厚みがあり、冬も暖かく過ごせそうで、ふわふわ感も気に入っている。一方でひもが遊び道具になり、1日でちぎれてしまったという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/355438_10000376/1.1/'),
+('emoul-nedokko-mogura-bed',NULL,NULL,NULL,'multi','小型犬2匹の家でLサイズを購入。すっぽり収まって落ち着いてはいるが、口を縛るのが少し大変で、2匹でもLは大きすぎたかもしれないと感じている。中間のサイズがあればよいという感想で、星は3。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/355438_10000376/1.1/'),
+('seikatsu-sozoya-dome-kamakura-s',NULL,NULL,NULL,NULL,'リピート購入の投稿で、前回はグレー、今回はブラウンを選んだ。犬がクッションを掘って傷めてしまい、糸を飲み込まないか心配で買い替えた。ヒーターを入れる穴、カーテン、移動しやすい長さを気に入っていて、クッションだけの別売りがあるとうれしいという。値上がりにも触れている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/339700_10005462/1.1/'),
+('seikatsu-sozoya-dome-kamakura-s',NULL,NULL,NULL,'puppy','歯の生え変わりの時期にある子犬の家で、3回目の購入。1つ目は噛まれてぼろぼろになり、今回は洗い替え用。寒い時期はヒーターを入れて留守番に使い、部屋が暖かいときは上に乗り、寝るときは中にもぐる。天井はつぶれてしまったが、欠かせないと感じている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/339700_10005462/1.1/'),
+('seikatsu-sozoya-dome-kamakura-s','ダックスフンド',NULL,NULL,NULL,'4.7kgのダックスにSサイズがちょうどよかった。広く寝たいときは別のクッションベッド、もぐりたいときはこのベッド、と使い分けている。少しほつれがあるものの、ほかは問題ないという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/339700_10005462/1.1/'),
+('seikatsu-sozoya-dome-kamakura-s','ダックスフンド',NULL,NULL,NULL,'5kgのダックスがSサイズに入れた例。エアコンの風よけとしても役立ったという。Mサイズとの違いは分からないが、大きめの犬にはMをすすめたいとのこと。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/339700_10005462/1.1/'),
+('seikatsu-sozoya-dome-kamakura-s','ミックス',NULL,NULL,NULL,'カーテン付きのドーム型を探して購入。3.3kgのミックス犬は届いてすぐ出入りし、いつの間にか中で寝ていた。高さがぎりぎりかと思ったが、気持ちよさそうに寝ているので問題ないと感じている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/339700_10005462/1.1/'),
+('seikatsu-sozoya-dome-kamakura-s','チワプー',NULL,NULL,NULL,'1.6kgのチワプーの家では、狭いかと思ったが、寒いときはちゃんと中で寝ている。起きているときは、上に乗って過ごしているそうだ。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/339700_10005462/1.1/')
+)
+INSERT INTO reviews (product_id,dog_breed,dog_size,coat_type,needs,summary,source_type,source_url)
+SELECT product_id,dog_breed,dog_size,coat_type,needs,summary,source_type,source_url
+FROM new_reviews n
+WHERE NOT EXISTS (
+  SELECT 1 FROM reviews r
+  WHERE r.product_id=n.product_id
+    AND r.summary=n.summary
+);
+
+WITH new_sources(product_id,summary,source_type,source_url,source_platform,source_review_id) AS (
+VALUES
+('iris-pet-hot-carpet-phk-m','冬の夜にクレートで寝つけず鳴いていた1歳のオスのトイプードルのために購入。クレートの中に収まる大きさで、配線がガードされているため噛む犬でも問題なく使えているという。温度は2段階あり、高いほうで使うと夜はぐっすり眠るようになった。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/256437_10031822/1.1/','rakuten','256437_10031822:20220115:645f3cbd:o20220110:s5'),
+('iris-pet-hot-carpet-phk-m','15歳・2.5kgの老犬チワワの家の例。ケージの中に置いたのに数日はトイレシートの上で寝ていて、確かめると温まっておらず、壊れたと思ったと書いている。その後は手づくりのカバーをかけ、弱と強を切り替えながら、夜は強で使用。昼も夜もその上でくつろいでいる。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/256437_10031822/1.1/','rakuten','256437_10031822:20170302:482b8f69:o20170213:s4'),
+('iris-pet-hot-carpet-phk-m','こたつや布団に自分から入ってくる小型犬のために購入。あたたかい面が広く、体をのばして寝られたと評価している。犬種や年齢の記載はない。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/256437_10031822/1.1/','rakuten','256437_10031822:20171225:57c389ce:o20171221:s4'),
+('iris-pet-hot-carpet-phk-m','5歳のトイプードルの飼い主の投稿。留守番のあいだ、ほとんどこの上から動かないほど気に入っている様子で、とても満足しているという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/256437_10031822/1.1/','rakuten','256437_10031822:20180108:482b8f69:o20171227:s5'),
+('photon-pet-hot-mat-s-l','ベッドの上に敷いて使い、3.4kgのマルチーズがすぐ気に入ったため、交換用にもう1枚買い足した。薄くて柔らかく、洗ってもすぐ乾いてへたりにくいという評価。ただ暖かさそのものの感想は書かれておらず、夏も使い続けるつもりだそう。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/217341_10002155/1.1/','rakuten','217341_10002155:20210505:351ca9ea:o20210410:s5'),
+('photon-pet-hot-mat-s-l','思ったより薄いマットだったが、犬は気持ちよさそうに寝ている。丸洗いできて乾きも早いので、色違いで2枚そろえた。冬の暖房対策に役立ちそうだと期待している。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/217341_10002155/1.1/','rakuten','217341_10002155:20161228:482b8f69:o20161220:s5'),
+('photon-pet-hot-mat-s-l','Mサイズ（50×60cm）を子犬のゲージに入れた例。薄さが少し心配だったものの、夜はよく眠ってくれた。洗っても比較的早く乾くので、よいマットだと感じている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/217341_10002155/1.1/','rakuten','217341_10002155:20231121:9284cd94:o20231110:s5'),
+('photon-pet-hot-mat-s-l','アメリカン・コッカー・スパニエルの家で、防寒のために夜のクレートへ敷いた。Mサイズ。マットの上でちゃんと寝てくれるので、気に入ったのだろうと受け止めている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/217341_10002155/1.1/','rakuten','217341_10002155:20231223:482b8f69:o20231205:s5'),
+('photon-pet-hot-mat-s-l','生後1か月の子犬のために購入。さらっとした生地で、暖かいのかは半信半疑だったが、子犬は気持ちよさそうに寝た。ペットヒーターの上に重ねて使うと暖かさが増して助かるという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/217341_10002155/1.1/','rakuten','217341_10002155:20220315:25dd5470:o20220312:s5'),
+('photon-pet-hot-mat-s-l','噛んでぼろぼろにされないか心配していたが、そうはならなかった。マットの上で粗相をしても撥水性のおかげですぐきれいになった。愛犬にはやや小さく、一回り大きいサイズがほしいという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/217341_10002155/1.1/','rakuten','217341_10002155:20180220:50620b42:o20180213:s5'),
+('doggyman-hot-home-microwave','乾燥が気になる愛犬のために、保温力が弱い普通の湯たんぽの代わりに選んだ。レンジから出した直後はそこまで熱く感じないが、暖かさは朝まで続いたという。ただカバーをつけても本体が硬く、犬はとまどっている様子で、慣れてくれることを期待している。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/253099_10022161/1.1/','rakuten','253099_10022161:20171116:482b8f69:o20171108:s4'),
+('doggyman-hot-home-microwave','7か月のトイプードルの家で、ドーム型のベッドは壁を噛まれて中身を出されたため、おもちゃになりにくそうなこちらを選んだ。結局こちらも遊ばれたが、誤飲につながりそうな部分が少なく安心できた。700Wで4分温めて約6時間、その後も1時間ほどじんわり暖かい。コードがない点も安全面でよいと感じている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/253099_10022161/1.1/','rakuten','253099_10022161:20221112:482b8f69:o20221108:s5'),
+('doggyman-hot-home-microwave','先住犬がいる多頭の家で、電源式とレンジ式を併用していたが、安全面からレンジ式を買い足した。以前の品よりカバーが一回り大きく、中身にゆとりがある。デザインは前のブラウン水玉のほうが好み。夜中から朝まで暖かさが続かないとも書いている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/253099_10022161/1.1/','rakuten','253099_10022161:20221209:482b8f69:o20221205:s5'),
+('doggyman-hot-home-microwave','留守番と就寝用に買った小型犬の例。本体がしっかりしていて、かじられてもびくともしない一方、カバーのファスナーはかじられた。温める準備を始めると、レンジの前で待つほど暖かさを分かっている様子で、買ってよかったという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/253099_10022161/1.1/','rakuten','253099_10022161:20241201:09cc7956:o20241120:s4'),
+('doggyman-hot-home-microwave','犬には使えなかった、という投稿。もこもこのカバーだけでなく、本体の突起までかじり始めたため。今年は自分の座椅子の背中に入れて使っていて、犬が落ち着いて噛まなくなる日を期待している。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/253099_10022161/1.1/','rakuten','253099_10022161:20230424:482b8f69:o20221205:s4'),
+('doggyman-hot-home-microwave','出かける前に温めて置くと8時間ほど暖かく、チワワは気持ちよさそうに寝ている。いたずら好きで、カバーのチャックを開けて遊んでしまうことがあるという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/253099_10022161/1.1/','rakuten','253099_10022161:20230222:9869608e:o20221203:s4'),
+('emoul-nedokko-mogura-bed','3.4kgのパピヨンにMサイズを買った例。口を絞って筒状にすると、愛犬が中に入って落ち着いたという。ただ写真のようにはきれいに絞れず、小型犬にはMが大きいかもしれないと感じて、膝掛けや小さな布団でまわりの空間を埋めている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/355438_10000376/1.1/','rakuten','355438_10000376:20211201:6d874ba3:o20211129:s5'),
+('emoul-nedokko-mogura-bed','冬の寝床にしようと買ったが、愛犬は寝床としては気に入らなかった。今はリビングに広げて、くつろぐ場所として使っている。それでも評価は星5をつけている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/355438_10000376/1.1/','rakuten','355438_10000376:20220205:756091d9:o20211025:s5'),
+('emoul-nedokko-mogura-bed','Mが売り切れだったためLサイズを買ったトイプードルの家。結果的にLでよかったと感じていて、サークルの中に置くと、すぐに大の字になってくつろいだという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/355438_10000376/1.1/','rakuten','355438_10000376:20230309:6ea414b4:o20230305:s5'),
+('emoul-nedokko-mogura-bed','広げた状態で使っていて、ふわふわ感が気に入られたのか、よくごろごろしている。眠いときに前足でほりほりする動きがあるが、今のところ破れる気配はない。巾着のように絞るのはうまくできなかったが、犬が使っているので問題ないという評価。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/355438_10000376/1.1/','rakuten','355438_10000376:20220103:f77391b9:o20211122:s5'),
+('emoul-nedokko-mogura-bed','7kgのポメラニアンにLサイズ。開封するとすぐ横になった。広げても厚みがあり、冬も暖かく過ごせそうで、ふわふわ感も気に入っている。一方でひもが遊び道具になり、1日でちぎれてしまったという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/355438_10000376/1.1/','rakuten','355438_10000376:20201113:f1c6d601:o20201102:s4'),
+('emoul-nedokko-mogura-bed','小型犬2匹の家でLサイズを購入。すっぽり収まって落ち着いてはいるが、口を縛るのが少し大変で、2匹でもLは大きすぎたかもしれないと感じている。中間のサイズがあればよいという感想で、星は3。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/355438_10000376/1.1/','rakuten','355438_10000376:20211231:482b8f69:o20211215:s3'),
+('seikatsu-sozoya-dome-kamakura-s','リピート購入の投稿で、前回はグレー、今回はブラウンを選んだ。犬がクッションを掘って傷めてしまい、糸を飲み込まないか心配で買い替えた。ヒーターを入れる穴、カーテン、移動しやすい長さを気に入っていて、クッションだけの別売りがあるとうれしいという。値上がりにも触れている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/339700_10005462/1.1/','rakuten','339700_10005462:20251107:2949ea4c:o20251105:s5'),
+('seikatsu-sozoya-dome-kamakura-s','歯の生え変わりの時期にある子犬の家で、3回目の購入。1つ目は噛まれてぼろぼろになり、今回は洗い替え用。寒い時期はヒーターを入れて留守番に使い、部屋が暖かいときは上に乗り、寝るときは中にもぐる。天井はつぶれてしまったが、欠かせないと感じている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/339700_10005462/1.1/','rakuten','339700_10005462:20260123:482b8f69:o20260115:s5'),
+('seikatsu-sozoya-dome-kamakura-s','4.7kgのダックスにSサイズがちょうどよかった。広く寝たいときは別のクッションベッド、もぐりたいときはこのベッド、と使い分けている。少しほつれがあるものの、ほかは問題ないという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/339700_10005462/1.1/','rakuten','339700_10005462:20260829:482b8f69:o20260827:s4'),
+('seikatsu-sozoya-dome-kamakura-s','5kgのダックスがSサイズに入れた例。エアコンの風よけとしても役立ったという。Mサイズとの違いは分からないが、大きめの犬にはMをすすめたいとのこと。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/339700_10005462/1.1/','rakuten','339700_10005462:20260803:27880464:o20260727:s5'),
+('seikatsu-sozoya-dome-kamakura-s','カーテン付きのドーム型を探して購入。3.3kgのミックス犬は届いてすぐ出入りし、いつの間にか中で寝ていた。高さがぎりぎりかと思ったが、気持ちよさそうに寝ているので問題ないと感じている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/339700_10005462/1.1/','rakuten','339700_10005462:20251110:482b8f69:o20251105:s5'),
+('seikatsu-sozoya-dome-kamakura-s','1.6kgのチワプーの家では、狭いかと思ったが、寒いときはちゃんと中で寝ている。起きているときは、上に乗って過ごしているそうだ。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/339700_10005462/1.1/','rakuten','339700_10005462:20251101:482b8f69:o20251025:s4')
+)
+INSERT OR IGNORE INTO review_sources(review_id,source_type,source_url,source_platform,source_review_id)
+SELECT r.id,s.source_type,s.source_url,s.source_platform,s.source_review_id
+FROM new_sources s
+JOIN reviews r ON r.product_id=s.product_id AND r.summary=s.summary;
