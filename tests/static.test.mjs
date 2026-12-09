@@ -2,6 +2,26 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import vm from 'node:vm';
+
+// run_worker_first の一覧（ワイルドカード対応）で、記事のURL（拡張子なし・.html付き）が両方Workerを通るか確かめる。
+// Cloudflareの上限（100個）に収めるため、dog- 系の記事は "/dog-*" の1本にまとめている。
+function routedToWorker(wranglerText,slug){
+  const m=wranglerText.match(/"run_worker_first":\s*\[([\s\S]*?)\]/);
+  if(!m)return false;
+  const rules=[...m[1].matchAll(/"([^"]+)"/g)].map(x=>x[1]);
+  const hit=p=>rules.some(r=>new RegExp('^'+r.split('*').map(s=>s.replace(/[.+?^${}()|[\]\\]/g,'\\$&')).join('.*')+'$').test(p));
+  return hit('/'+slug)&&hit('/'+slug+'.html');
+}
+test('run_worker_first stays within Cloudflare limit (100) and the route matcher is not vacuous',()=>{
+  const wrangler=readFileSync('wrangler.jsonc','utf8');
+  const m=wrangler.match(/"run_worker_first":\s*\[([\s\S]*?)\]/);
+  assert(m,'run_worker_first list exists');
+  const rules=[...m[1].matchAll(/"([^"]+)"/g)].map(x=>x[1]);
+  assert(rules.length<=100,`run_worker_first has ${rules.length} rules; Cloudflare allows at most 100 (deploy fails above it)`);
+  assert.equal(routedToWorker(wrangler,'dog-towel-dry-guide'),true);
+  assert.equal(routedToWorker(wrangler,'about'),true);
+  assert.equal(routedToWorker(wrangler,'no-such-page-xyz'),false,'matcher must reject unrouted pages');
+});
 test('all public inline and external scripts parse',()=>{
   for(const file of readdirSync('public')){
     if(file.endsWith('.js'))new vm.Script(readFileSync('public/'+file,'utf8'),{filename:file});
@@ -80,7 +100,7 @@ test('final AdSense audit fixes stay present',()=>{
   assert(entry.includes('data-static-insight-facets'));
   assert(!entry.includes('html = integrateReviewSourcePolicy(html);'));
   assert(wrangler.includes('"/breed-toy-poodle"'));
-  assert(wrangler.includes('"/dog-brushing-dislike"'));
+  assert(routedToWorker(wrangler,'dog-brushing-dislike'));
   assert(!browser.includes('読み込みに失敗しました'));
   assert(!browser.includes('データを取得できませんでした'));
   assert(!browser.includes('公開体験を準備中'));
@@ -188,7 +208,7 @@ test('spec-based buying guides: canonical, one h1, official sources, PR disclosu
     assert(!/Review"|AggregateRating|"Product"|ratingValue/.test(html),slug+' must not add review/product structured data');
     assert(!/data-db-review-browser|おすすめ1位|絶対(?:安全|漏れ)/.test(html),slug);
     assert(sitemap.includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),slug+' sitemap');
-    assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),slug+' worker routing');
+    assert(routedToWorker(wrangler,slug),slug+' worker routing');
     assert(home.includes(`href="${slug}"`),slug+' homepage link');
     for(const m of html.matchAll(/<div class="tablewrap"[\s\S]*?<\/table>/g))assert(m[0].includes('<thead>')&&m[0].includes('scope="col"'),slug+' table headers');
   }
@@ -217,7 +237,7 @@ test('dog-lead-guide: canonical, one h1, PR line, every Amazon link tagged and s
   assert(!/amazon\.co\.jp\/product-reviews/.test(html),'no Amazon review source');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
 });
 
@@ -244,7 +264,7 @@ test('dog-step: canonical, one h1, PR line, every product has a tagged sponsored
   assert(entry.includes('"dog-step":"犬用ステップ・スロープ"'),'category label');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   for(const f of ['public/review-search.html','public/review-insights.html'])assert(readFileSync(f,'utf8').includes('<option value="dog-step">'),f);
 });
@@ -272,7 +292,7 @@ test('dog-carry-bag: canonical, one h1, PR line, every product has a tagged spon
   assert(entry.includes('"dog-carry-bag":"犬用キャリーバッグ・スリング"'),'category label');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   for(const f of ['public/review-search.html','public/review-insights.html'])assert(readFileSync(f,'utf8').includes('<option value="dog-carry-bag">'),f);
 });
@@ -300,7 +320,7 @@ test('dog-drive-box: canonical, one h1, PR line, every product has a tagged spon
   assert(entry.includes('"dog-drive":"犬用ドライブボックス・シート"'),'category label');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   for(const f of ['public/review-search.html','public/review-insights.html'])assert(readFileSync(f,'utf8').includes('<option value="dog-drive">'),f);
 });
@@ -328,7 +348,7 @@ test('dog-carry-bag: canonical, one h1, PR line, every product has a tagged spon
   assert(entry.includes('"dog-carry-bag":"犬用キャリーバッグ・スリング"'),'category label');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   for(const f of ['public/review-search.html','public/review-insights.html'])assert(readFileSync(f,'utf8').includes('<option value="dog-carry-bag">'),f);
 });
@@ -356,7 +376,7 @@ test('dog-toilet-tray: canonical, one h1, PR line, every product has a tagged sp
   assert(entry.includes('"dog-toilet-tray":"犬用トイレトレー"'),'category label');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   for(const f of ['public/review-search.html','public/review-insights.html'])assert(readFileSync(f,'utf8').includes('<option value="dog-toilet-tray">'),f);
 });
@@ -376,7 +396,7 @@ test('dog-slow-feeder-guide: canonical, one h1, PR line, every Amazon link tagge
   assert(!/実体験/.test(html),'review summaries are not first-hand experience');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-slow-feeder">'),'finder option');
   assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-slow-feeder":"早食い防止フードボウル"'),'category label');
@@ -397,7 +417,7 @@ test('dog-floor-slip-guide: canonical, one h1, PR line, every Amazon link tagged
   assert(!/実体験/.test(html),'review summaries are not first-hand experience');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-floor-slip">'),'finder option');
   assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-floor-slip":"床の滑り止め"'),'category label');
@@ -417,7 +437,7 @@ test('dog-toy-guide: canonical, one h1, PR line, every Amazon link tagged and sp
   assert(!/amazon\.co\.jp\/product-reviews/.test(html),'no Amazon review source');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
 });
 
@@ -436,7 +456,7 @@ test('dog-winter-wear-guide: canonical, one h1, PR line, every Amazon link tagge
   assert.equal((html.match(/class="rv"/g)||[]).length,16,'16 review summaries');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
 });
 
@@ -456,7 +476,7 @@ test('dog-paw-care-guide: canonical, one h1, PR line, every Amazon link tagged a
   assert(!/治る|治療できる|必ず|効果が保証/.test(html.replace(/治療の代わりにはなりません|診断・治療を目的/g,'')),'no medical efficacy claims');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-paw-care">'),'finder option');
   assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-paw-care":"犬の肉球ケア"'),'category label');
@@ -477,7 +497,7 @@ test('dog-shoes-guide: canonical, one h1, PR line, every Amazon link tagged and 
   assert(!/実体験/.test(html),'review summaries are not first-hand experience');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-shoes">'),'finder option');
   assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-shoes":"犬の靴・靴下"'),'category label');
@@ -498,7 +518,7 @@ test('dog-water-dispenser-guide: canonical, one h1, PR line, every Amazon link t
   assert(!/実体験/.test(html),'review summaries are not first-hand experience');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-waterer">'),'finder option');
   assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-waterer":"犬の給水器"'),'category label');
@@ -519,7 +539,7 @@ test('dog-winter-bed-guide: canonical, one h1, PR line, every Amazon link tagged
   assert(!/実体験/.test(html),'review summaries are not first-hand experience');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-winter-bed">'),'finder option');
   assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-winter-bed":"冬の寝床・あったかベッド"'),'category label');
@@ -541,7 +561,7 @@ test('dog-manner-wear-guide: canonical, one h1, PR line, every Amazon link tagge
   assert(!/治る|治療できる|必ず|効果が保証/.test(html),'no medical efficacy claims');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-manner-wear">'),'finder option');
   assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-manner-wear":"犬のマナーベルト・マナーパンツ"'),'category label');
@@ -563,7 +583,7 @@ test('dog-elizabeth-collar-guide: canonical, one h1, PR line, every Amazon link 
   assert(!/治る|治療できる|必ず|効果が保証/.test(html),'no medical efficacy claims');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-elizabeth-collar">'),'finder option');
   assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-elizabeth-collar":"犬のエリザベスカラー・術後服"'),'category label');
@@ -585,7 +605,7 @@ test('dog-towel-dry-guide: canonical, one h1, PR line, every Amazon link tagged 
   assert(!/治る|治療できる|必ず|効果が保証/.test(html),'no medical efficacy claims');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-towel">'),'finder option');
   assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-towel":"犬の吸水タオル"'),'category label');
@@ -607,7 +627,7 @@ test('dog-walk-manner-guide: canonical, one h1, PR line, every Amazon link tagge
   assert(!/治る|治療できる|必ず|効果が保証/.test(html.replace(/治療の代わりにはなりません|診断・治療を目的/g,'')),'no medical efficacy claims');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-walk-manner">'),'finder option');
   assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-walk-manner":"散歩のマナー用品"'),'category label');
@@ -629,7 +649,7 @@ test('dog-raincoat-guide: canonical, one h1, PR line, every Amazon link tagged a
   assert(!/治る|治療できる|必ず|効果が保証/.test(html),'no medical efficacy claims');
   assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
   const wrangler=readFileSync('wrangler.jsonc','utf8');
-  assert(wrangler.includes(`"/${slug}"`)&&wrangler.includes(`"/${slug}.html"`),'worker routing');
+  assert(routedToWorker(wrangler,slug),'worker routing');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-raincoat">'),'finder option');
   assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-raincoat":"犬のレインコート"'),'category label');
