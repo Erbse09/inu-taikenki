@@ -9,6 +9,7 @@
 - ユーザーのiPhone Safariで上記URLの表示を確認済み。
 - ChatGPTの外部Web取得からは、現時点でこのURLへ直接アクセスできない。ChatGPTでの確認はスクリーンショットや取得済みHTMLなどで代替する。
 - 作業ブランチ（develop以外）のPRでは「Workers Builds」が失敗表示になる。本番ビルドガード（`scripts/production-build-guard.mjs`）がmain以外を止める想定内の動作で、ガードは外さない。
+- `wrangler.jsonc` の `run_worker_first` は `"/dog-*"` の1本にまとめている。Cloudflareの上限は100個で、超えると本番ビルドが失敗する（2026-12に実際に発生）。記事のslugは必ず `dog-` で始め、記事を足すときに `wrangler.jsonc` へルートを追記しない。`dog-` 以外のURLが必要なときだけ個別に相談する。`tests/static.test.mjs` が個数（100以内）と記事URLがWorkerを通ることを確認する。
 
 ## D1保護
 
