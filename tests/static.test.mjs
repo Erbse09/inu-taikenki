@@ -706,3 +706,27 @@ test('dog-id-tag-guide: canonical, one h1, PR line, every Amazon link tagged and
   assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-id-tag">'),'finder option');
   assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-id-tag":"犬の迷子札・ネームタグ"'),'category label');
 });
+
+test('dog-pet-cart-guide: canonical, one h1, PR line, every Amazon link tagged and sponsored, wired into sitemap/routing/home/finder',()=>{
+  const slug='dog-pet-cart-guide';
+  const html=readFileSync(`public/${slug}.html`,'utf8');
+  assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,'h1');
+  assert(html.includes(`<link rel="canonical" href="https://inu-taikenki.com/${slug}">`),'canonical');
+  assert(html.includes(`<meta property="og:url" content="https://inu-taikenki.com/${slug}">`),'og:url');
+  assert(html.includes('data-pr-disclosure')&&html.includes('プロモーション'),'PR line');
+  const amazon=[...html.matchAll(/<a [^>]*href="(https:\/\/www\.amazon\.co\.jp\/[^"]+)"[^>]*>/g)];
+  assert.equal(amazon.length,4,'one Amazon link per product');
+  for(const m of amazon){assert(m[1].includes('tag=100things-22'),'affiliate tag');assert(/rel="sponsored noopener"/.test(m[0]),'rel sponsored');}
+  assert(!/data-db-review-browser|AggregateRating|ratingValue|おすすめ1位/.test(html),'no review browser / rating schema / ranking claims');
+  assert(!/amazon\.co\.jp\/product-reviews/.test(html),'no Amazon review source');
+  assert(!/実体験/.test(html),'review summaries are not first-hand experience');
+  assert(!/治る|治療できる|必ず安全|効果が保証/.test(html),'no medical or safety guarantee claims');
+  assert((html.match(/<div class="rv">/g)||[]).length===22,'22 review summaries');
+  assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
+  const wrangler=readFileSync('wrangler.jsonc','utf8');
+  assert(routedToWorker(wrangler,slug),'worker routing (covered by "/dog-*")');
+  assert(!wrangler.includes('"/dog-pet-cart'),'no per-article run_worker_first entry');
+  assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
+  assert(readFileSync('public/review-search.html','utf8').includes('<option value="dog-pet-cart">'),'finder option');
+  assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-pet-cart":"犬のペットカート"'),'category label');
+});
