@@ -7,6 +7,7 @@
 -- 重複回避：商品は INSERT OR IGNORE。口コミは同一商品・同一要約があれば挿入しない。review_sources は (platform, source_review_id) が一意。
 -- 再確認：要約候補125行すべてを出典ページで読み直して照合（同じ取得ツールのため独立した確認ではない）。一致118行のみ収録。除外7行＝読み直しで見つからない1、星の数の食い違い2、犬と確認できない2、注文日を確認できない1、犬種の食い違い1。
 -- 原文（逐語）はどこにも保存しない。要約は生成AI（Claude）が、2回の読み取りで一致した内容だけから作成。
+-- 適用前後：reviews 3,213（最大ID 3263）→3,331（3381）、products 259→269、review_sources 1,618→1,736（Cloudflare接続のD1クエリでINSERTのみ。review_sources は同じ結合条件で source_url を口コミ側から取る短い形で実行）。
 
 INSERT OR IGNORE INTO products (id, name, category, affiliate_url, active) VALUES
 ('petkan-folding-mesh-circle', 'Pet館 折りたたみメッシュサークル 屋根付き（八角形・S／M／L）', 'dog-circle', 'https://www.amazon.co.jp/s?k=%E3%83%9A%E3%83%83%E3%83%88%E3%82%B5%E3%83%BC%E3%82%AF%E3%83%AB+%E6%8A%98%E3%82%8A%E3%81%9F%E3%81%9F%E3%81%BF+%E3%83%A1%E3%83%83%E3%82%B7%E3%83%A5+%E5%B1%8B%E6%A0%B9%E4%BB%98%E3%81%8D+%E5%85%AB%E8%A7%92%E5%BD%A2+%E7%8A%AC&tag=100things-22', 1),
@@ -110,7 +111,7 @@ VALUES
 ('citydog-simple-modern-cage','トイプードル',NULL,NULL,'puppy escape','3か月のトイプードルは体が小さく、柵をすり抜けてしまうので対策が必要。配送中についた傷は、ていねいに交換してもらえたそうだ。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/383249_10000128/1.1/'),
 ('citydog-simple-modern-cage','シュナウザー',NULL,NULL,'puppy escape','生後2か月のシュナウザー。柵の間からすり抜けるので、すき間を埋めるガードが要る。シンプルなデザインはインテリアになじんでいる。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/383249_10000128/1.1/'),
 ('citydog-simple-modern-cage','チワワ',NULL,NULL,NULL,'3kgのチワワの成犬用。作りがしっかりしていて高さもあり、飛び出しの心配は少なそう。夏のエアコンの風よけにタープを付けている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/383249_10000128/1.1/'),
-('citydog-simple-modern-cage','豆柴',NULL,NULL,'toilet negative','豆柴用にミニを選んだ。組み立ては簡単で圧迫感もないが、扉の開け閉めが固くてストレスだという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/383249_10000128/1.1/'),
+('citydog-simple-modern-cage','豆柴',NULL,NULL,'negative','豆柴用にミニを選んだ。組み立ては簡単で圧迫感もないが、扉の開け閉めが固くてストレスだという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/383249_10000128/1.1/'),
 ('citydog-simple-modern-cage','トイプードル',NULL,NULL,'puppy escape','生後2か月のトイプードルがすり抜けるので専用シートを買ったが、防ぎきれなかった。百円ショップの網を結束バンドで留めて対応している。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/383249_10000128/1.1/'),
 ('citydog-simple-modern-cage','シュナウザー',NULL,NULL,'negative','6か月のシュナウザーで問題なく使え、組み立ては5分ほど。ただマットや給水器の取り付け具などを足していくと、費用がかさんだそうだ。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/383249_10000128/1.1/'),
 ('citydog-simple-modern-cage','チワワ',NULL,NULL,'puppy escape','4か月のチワワ。プラスチック部品がひとつ割れたが、付属の予備で直せた。少し広めのすき間から脱走したので、すり抜け防止の対策も要ると感じている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/383249_10000128/1.1/')
@@ -148,7 +149,7 @@ VALUES
 ('iris-room-cage-rkg-700l','ビションフリーゼ',NULL,NULL,'puppy negative','ビションフリーゼの子犬にちょうど良い小ささで、軽くキャスターで動かしやすい。扉の網にすき間があるのは不備に感じ、その分を評価から引いたと書いている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/259394_10039527/1.1/'),
 ('iris-room-cage-rkg-700l','チワワ',NULL,NULL,'toilet','チワワの女の子用。トイレとベッドを小さく加工して中に収めた。明るい色でシンプル、組み立ても簡単だった。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/259394_10039527/1.1/'),
 ('iris-room-cage-rkg-700l','ミニチュアピンシャー',NULL,NULL,NULL,'4kg近いミニピンに高さも幅もちょうど良く、中で落ち着いている様子だという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/259394_10039527/1.1/'),
-('iris-room-cage-rkg-700l','トイプードル',NULL,NULL,NULL,'3kgのタイニープードルにちょうど良い大きさ。キャスター付きで移動が楽なのが良いところ。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/259394_10039527/1.1/'),
+('iris-room-cage-rkg-700l','タイニープードル',NULL,NULL,NULL,'3kgのタイニープードルにちょうど良い大きさ。キャスター付きで移動が楽なのが良いところ。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/259394_10039527/1.1/'),
 ('iris-room-cage-rkg-700l',NULL,NULL,NULL,'negative','扉が固定式ではなかったのが誤算だった。わんちゃんが大きくなったら別の商品を買うつもりだという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/259394_10039527/1.1/'),
 ('iris-room-cage-rkg-700l','チワワ',NULL,NULL,'size','うちのチワワには少し小さめだったが、値段の割に良い品だという評価。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/259394_10039527/1.1/'),
 ('danimo-wood-cage-toilet-separate','マルプー',NULL,NULL,'puppy toilet','マルプーの子犬に屋根なしのL。トイレと居場所が分かれていて、少し大きめでも初日からトイレの場所を覚えたという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/385432_10000900/1.1/'),
