@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync,readdirSync} from 'node:fs';
+import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import vm from 'node:vm';
 
 // run_worker_first の一覧（ワイルドカード対応）で、記事のURL（拡張子なし・.html付き）が両方Workerを通るか確かめる。
@@ -409,6 +409,37 @@ test('dog-collar: canonical, one h1, PR line, every product has a tagged sponsor
   assert(!wrangler.includes('"/dog-collar'),'no per-article run_worker_first entry (the /dog-* rule covers it)');
   assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
   for(const f of ['public/review-search.html','public/review-insights.html'])assert(readFileSync(f,'utf8').includes('<option value="dog-collar">'),f);
+});
+
+test('dog-circle: canonical, one h1, PR line, every product has a tagged sponsored Amazon link, honest description, wired into sitemap/routing/home/finders',()=>{
+  const slug='dog-circle';
+  const html=readFileSync(`public/${slug}.html`,'utf8');
+  assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,'h1');
+  assert(html.includes(`<link rel="canonical" href="https://inu-taikenki.com/${slug}">`),'canonical');
+  assert(html.includes(`<meta property="og:url" content="https://inu-taikenki.com/${slug}">`),'og:url');
+  assert(html.includes('data-pr-disclosure')&&html.includes('プロモーション'),'PR line');
+  assert(html.includes('data-db-review-browser data-category="dog-circle"'),'shared product browser');
+  const amazon=[...html.matchAll(/<a [^>]*href="(https:\/\/www\.amazon\.co\.jp\/[^"]+)"[^>]*>/g)];
+  assert.equal(amazon.length,10,'one Amazon link per product');
+  for(const m of amazon){assert(m[1].includes('tag=100things-22'),'affiliate tag');assert(/rel="sponsored noopener"/.test(m[0]),'rel sponsored');}
+  assert(!/AggregateRating|ratingValue|おすすめ1位/.test(html),'no rating schema / ranking claims');
+  assert(!/amazon\.co\.jp\/product-reviews/.test(html),'no Amazon review source');
+  assert(!/実体験/.test(html),'review summaries are not first-hand experience');
+  assert(!/dog-collar/.test(html.split('<main>')[0]),'head is not left over from the template');
+  const cases=html.match(/<div class="case">[\s\S]*?<\/p><\/div>/g)||[];
+  assert(cases.length>=10,'cases');
+  for(const c of cases)assert(/<p class="src">出典：<a href="https:\/\/review\.rakuten\.co\.jp\//.test(c),'each case needs its source link');
+  for(const href of ['/dog-crate-size-guide','/dog-indoor-gate-fit-guide','/dog-toilet-tray','/dog-pet-sheet-cost-guide','/dog-water-dispenser-guide','/dog-floor-slip-guide'])assert(existsSync(`public${href}.html`),`linked page exists: ${href}`);
+  const entry=readFileSync('src/final-entry.ts','utf8');
+  const desc=entry.match(/"\/dog-circle": "(楽天市場[^"]+)"/)?.[1]||'';
+  assert(desc.includes('生成AI')&&desc.includes('運営者が使った体験ではありません'),'meta description is honest');
+  assert(entry.includes('"dog-circle":"犬用サークル・ケージ"'),'category label');
+  assert(readFileSync('public/sitemap.xml','utf8').includes(`<loc>https://inu-taikenki.com/${slug}</loc>`),'sitemap');
+  const wrangler=readFileSync('wrangler.jsonc','utf8');
+  assert(routedToWorker(wrangler,slug),'worker routing (covered by "/dog-*")');
+  assert(!wrangler.includes('"/dog-circle'),'no per-article run_worker_first entry (the /dog-* rule covers it)');
+  assert(readFileSync('public/index.html','utf8').includes(`href="${slug}"`),'homepage link');
+  for(const f of ['public/review-search.html','public/review-insights.html'])assert(readFileSync(f,'utf8').includes('<option value="dog-circle">'),f);
 });
 
 test('dog-slow-feeder-guide: canonical, one h1, PR line, every Amazon link tagged and sponsored, wired into sitemap/routing/home/finder',()=>{
