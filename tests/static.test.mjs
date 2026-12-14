@@ -806,7 +806,7 @@ test('dog-night-walk-light-guide: canonical, one h1, PR line, every Amazon link 
   assert(readFileSync('src/final-entry.ts','utf8').includes('"dog-night-light":"犬の夜の散歩ライト"'),'category label');
 });
 
-for(const [slug,category,label] of [['dog-body-wipes-guide','dog-body-wipes','犬の体拭きシート']]){
+for(const [slug,category,label] of [['dog-body-wipes-guide','dog-body-wipes','犬の体拭きシート'],['dog-dry-shampoo-guide','dog-dry-shampoo','水のいらないシャンプー']]){
   test(`${slug}: canonical, one h1, PR line, every Amazon link tagged and sponsored, wired into sitemap/routing/home/finder`,()=>{
     const html=readFileSync(`public/${slug}.html`,'utf8');
     assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,'h1');
