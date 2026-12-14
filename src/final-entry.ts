@@ -154,6 +154,7 @@ const FOOD_BOWL_GUIDE: RelatedGuideLink = { href: "/dog-food-bowl-guide", label:
 const ID_TAG_GUIDE: RelatedGuideLink = { href: "/dog-id-tag-guide", label: "犬の迷子札・ネームタグの選び方", note: "直付け・革の首輪・鑑札ケースを公開レビューから比較" };
 const PET_CART_GUIDE: RelatedGuideLink = { href: "/dog-pet-cart-guide", label: "犬のペットカートの選び方", note: "4輪・3way・3輪を公開レビューから比較" };
 const NIGHT_LIGHT_GUIDE: RelatedGuideLink = { href: "/dog-night-walk-light-guide", label: "犬の夜の散歩ライトの選び方", note: "光る首輪・クリップ式ライトを公開レビューから比較" };
+const BODY_WIPES_GUIDE: RelatedGuideLink = { href: "/dog-body-wipes-guide", label: "犬の体拭きシートの選び方", note: "大判・詰め替えなどを公開レビューから比較" };
 const BUYING_GUIDES_TITLE = "あわせて読みたい購入ガイド";
 
 const RELATED_GUIDES: Record<string, RelatedGuideConfig> = {
@@ -239,6 +240,8 @@ const RELATED_GUIDES: Record<string, RelatedGuideConfig> = {
     title: "おうちシャンプーの流れも確認",
     links: [{ href: "/dog-home-shampoo-guide", label: "犬のおうちシャンプー手順", note: "ブラッシングから洗浄、コンディショナー、乾燥まで" }],
   },
+  "/dog-towel-dry-guide": { title: "犬用品の選び方（購入ガイド）", links: [BODY_WIPES_GUIDE] },
+  "/dog-paw-care-guide": { title: "犬用品の選び方（購入ガイド）", links: [BODY_WIPES_GUIDE] },
   "/pet-dryer": {
     title: "おうちシャンプーの流れも確認",
     links: [{ href: "/dog-home-shampoo-guide", label: "犬のおうちシャンプー手順", note: "ブラッシングから洗浄、コンディショナー、乾燥まで" }, TOWEL_GUIDE],
@@ -472,7 +475,7 @@ const CATEGORY_LABELS: Record<string,string> = {
   "brush-slicker":"スリッカーブラシ","brush-pin":"ピンブラシ","brush-undercoat":"アンダーコート用ブラシ","brush-comb":"犬用コーム",
   "nail-grinder":"電動爪やすり","nail-clipper":"犬用爪切り","dog-shampoo":"犬用シャンプー","dog-conditioner":"犬用コンディショナー",
   "dog-toothbrush":"犬用歯ブラシ","dog-toothpaste":"歯磨きジェル・歯磨き粉","dog-dental-chew":"犬用デンタルガム","dog-ear-cleaner":"犬用イヤークリーナー",
-  "dog-harness":"犬用ハーネス","dog-lead":"犬用リード","dog-toy":"犬用おもちゃ","dog-winter-wear":"犬の冬服","dog-step":"犬用ステップ・スロープ","dog-carry-bag":"犬用キャリーバッグ・スリング","dog-collar":"犬用首輪","dog-circle":"犬用サークル・ケージ","dog-toilet-tray":"犬用トイレトレー","dog-drive":"犬用ドライブボックス・シート","dog-manner-wear":"犬のマナーベルト・マナーパンツ","dog-id-tag":"犬の迷子札・ネームタグ","dog-pet-cart":"犬のペットカート","dog-food-bowl":"犬のフードボウル・食器台","dog-night-light":"犬の夜の散歩ライト","dog-slow-feeder":"早食い防止フードボウル","dog-floor-slip":"床の滑り止め","dog-waterer":"犬の給水器","dog-paw-care":"犬の肉球ケア","dog-walk-manner":"散歩のマナー用品","dog-shoes":"犬の靴・靴下","dog-winter-bed":"冬の寝床・あったかベッド","dog-raincoat":"犬のレインコート","dog-elizabeth-collar":"犬のエリザベスカラー・術後服","dog-towel":"犬の吸水タオル",
+  "dog-harness":"犬用ハーネス","dog-lead":"犬用リード","dog-toy":"犬用おもちゃ","dog-winter-wear":"犬の冬服","dog-step":"犬用ステップ・スロープ","dog-carry-bag":"犬用キャリーバッグ・スリング","dog-collar":"犬用首輪","dog-circle":"犬用サークル・ケージ","dog-toilet-tray":"犬用トイレトレー","dog-drive":"犬用ドライブボックス・シート","dog-manner-wear":"犬のマナーベルト・マナーパンツ","dog-id-tag":"犬の迷子札・ネームタグ","dog-pet-cart":"犬のペットカート","dog-food-bowl":"犬のフードボウル・食器台","dog-night-light":"犬の夜の散歩ライト","dog-slow-feeder":"早食い防止フードボウル","dog-floor-slip":"床の滑り止め","dog-waterer":"犬の給水器","dog-paw-care":"犬の肉球ケア","dog-walk-manner":"散歩のマナー用品","dog-shoes":"犬の靴・靴下","dog-winter-bed":"冬の寝床・あったかベッド","dog-raincoat":"犬のレインコート","dog-elizabeth-collar":"犬のエリザベスカラー・術後服","dog-towel":"犬の吸水タオル","dog-body-wipes":"犬の体拭きシート",
 };
 
 async function readReviewGroupsFallback(request: Request, env: WorkerEnv, ctx: CacheContext, params: URLSearchParams): Promise<ReviewGroupsFallbackPayload | null> {
