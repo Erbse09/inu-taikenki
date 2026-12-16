@@ -23,13 +23,13 @@ VALUES
 ('joypet-shampoo-towel-130',NULL,'small',NULL,'toilet','小型犬のトイレ後に使うには1枚が大きいため、必要な分だけ出してハサミで切っている。初めは固くて引き出しにくく、終わりごろは液が底にたまるのが惜しい点。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/261122_10790763/1.1/'),
 ('peppy-clinpoi-refill-150',NULL,'large',NULL,NULL,'何度も買い足している。大判で厚く、水分もしっかり含まれていて、大型犬のいる暮らしには欠かせないそうだ。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/303046_10000817/1.1/'),
 ('peppy-clinpoi-refill-150',NULL,'large',NULL,'multi','大型犬の足や体に加え、猫の体や粗相した床にも使う。ケースは扱いやすくシートも丈夫だが、詰め替えはやや高いと感じて星を1つ減らした。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/303046_10000817/1.1/'),
-('peppy-clinpoi-refill-150',NULL,'small',NULL,'walk','玄関に置き、散歩から戻ったら8kgの愛犬の顔・体・足・おしりまで拭く。1枚で足りるので手放せず、販売が続くことを願っている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/303046_10000817/1.1/'),
+('peppy-clinpoi-refill-150',NULL,'small',NULL,'walk','玄関に置き、散歩から戻ったら8kgの愛犬の顔・体・足・おしりまで十分に拭けて、破れることもなく重宝している。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/303046_10000817/1.1/'),
 ('peppy-clinpoi-refill-150','トイプードル',NULL,NULL,'walk','散歩帰りの体拭き用。使い心地には満足している一方、値段が悩みどころで、まとめ買いで1個あたりを抑えている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/303046_10000817/1.1/'),
 ('peppy-clinpoi-refill-150','シュナウザー',NULL,NULL,'walk','散歩の後の拭き取りに欠かさず使う長年の定番。大きくて丈夫なので、足も体も1枚で済むのがありがたい。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/303046_10000817/1.1/'),
 ('peppy-clinpoi-refill-150',NULL,'medium',NULL,'walk','においがないこと、大きさ、厚みが気に入ってのリピート。散歩帰りの中型犬を、体から手足の先まで1枚で拭き切れる。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/303046_10000817/1.1/'),
 ('sunnydoggy-pet-wet-80x6',NULL,NULL,NULL,'daily','同じ布団で寝るので、愛犬はいつもきれいにしておきたい。水分が多くて拭きやすく、手頃な値段だから惜しまず使えるのがうれしい。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/423090_10000021/1.1/'),
 ('sunnydoggy-pet-wet-80x6','トイプードル',NULL,NULL,'mischief','2歳のトイプードルはシートを噛んで引っ張る遊びが好きだが、この品はなかなか破れないという。丈夫さに注目した投稿。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/423090_10000021/1.1/'),
-('sunnydoggy-pet-wet-80x6',NULL,'large',NULL,NULL,'大型犬にも使いやすい大きさで、生地もしっかりしている。アルコールを含まない点を安心材料にし、掃除にも回して節約中。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/423090_10000021/1.1/')
+('sunnydoggy-pet-wet-80x6',NULL,'large',NULL,NULL,'大型犬にも使いやすい大きさで、生地もしっかりしている。アルコールを含まない点を安心材料にし、経済的でほかの用途にも使えるという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/423090_10000021/1.1/')
 )
 INSERT INTO reviews(product_id,dog_breed,dog_size,coat_type,needs,summary,source_type,source_url)
 SELECT n.product_id,n.dog_breed,n.dog_size,n.coat_type,n.needs,n.summary,n.source_type,n.source_url
@@ -50,13 +50,13 @@ VALUES
 ('joypet-shampoo-towel-130','小型犬のトイレ後に使うには1枚が大きいため、必要な分だけ出してハサミで切っている。初めは固くて引き出しにくく、終わりごろは液が底にたまるのが惜しい点。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/261122_10790763/1.1/','rakuten','261122_10790763:20241213:65adf9d6:o20241208:s5'),
 ('peppy-clinpoi-refill-150','何度も買い足している。大判で厚く、水分もしっかり含まれていて、大型犬のいる暮らしには欠かせないそうだ。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/303046_10000817/1.1/','rakuten','303046_10000817:20260711:e69ea9f9:o20260709:s5'),
 ('peppy-clinpoi-refill-150','大型犬の足や体に加え、猫の体や粗相した床にも使う。ケースは扱いやすくシートも丈夫だが、詰め替えはやや高いと感じて星を1つ減らした。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/303046_10000817/1.1/','rakuten','303046_10000817:20250404:32eb2a4d:o20250325:s4'),
-('peppy-clinpoi-refill-150','玄関に置き、散歩から戻ったら8kgの愛犬の顔・体・足・おしりまで拭く。1枚で足りるので手放せず、販売が続くことを願っている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/303046_10000817/1.1/','rakuten','303046_10000817:20250207:482b8f69:o20250115:s5'),
+('peppy-clinpoi-refill-150','玄関に置き、散歩から戻ったら8kgの愛犬の顔・体・足・おしりまで十分に拭けて、破れることもなく重宝している。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/303046_10000817/1.1/','rakuten','303046_10000817:20250207:482b8f69:o20250115:s5'),
 ('peppy-clinpoi-refill-150','散歩帰りの体拭き用。使い心地には満足している一方、値段が悩みどころで、まとめ買いで1個あたりを抑えている。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/303046_10000817/1.1/','rakuten','303046_10000817:20240305:b912effb:o20230325:s5'),
 ('peppy-clinpoi-refill-150','散歩の後の拭き取りに欠かさず使う長年の定番。大きくて丈夫なので、足も体も1枚で済むのがありがたい。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/303046_10000817/1.1/','rakuten','303046_10000817:20231105:482b8f69:o20230706:s5'),
 ('peppy-clinpoi-refill-150','においがないこと、大きさ、厚みが気に入ってのリピート。散歩帰りの中型犬を、体から手足の先まで1枚で拭き切れる。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/303046_10000817/1.1/','rakuten','303046_10000817:20220113:482b8f69:o20211119:s5'),
 ('sunnydoggy-pet-wet-80x6','同じ布団で寝るので、愛犬はいつもきれいにしておきたい。水分が多くて拭きやすく、手頃な値段だから惜しまず使えるのがうれしい。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/423090_10000021/1.1/','rakuten','423090_10000021:20261110:482b8f69:o20261101:s5'),
 ('sunnydoggy-pet-wet-80x6','2歳のトイプードルはシートを噛んで引っ張る遊びが好きだが、この品はなかなか破れないという。丈夫さに注目した投稿。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/423090_10000021/1.1/','rakuten','423090_10000021:20261022:b9cdcd82:o20261018:s5'),
-('sunnydoggy-pet-wet-80x6','大型犬にも使いやすい大きさで、生地もしっかりしている。アルコールを含まない点を安心材料にし、掃除にも回して節約中。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/423090_10000021/1.1/','rakuten','423090_10000021:20251204:0f14ef75:o20251201:s5')
+('sunnydoggy-pet-wet-80x6','大型犬にも使いやすい大きさで、生地もしっかりしている。アルコールを含まない点を安心材料にし、経済的でほかの用途にも使えるという。','public_buyer_review_summary','https://review.rakuten.co.jp/item/1/423090_10000021/1.1/','rakuten','423090_10000021:20251204:0f14ef75:o20251201:s5')
 )
 INSERT INTO review_sources(review_id,source_type,source_url,source_platform,source_review_id)
 SELECT r.id,s.source_type,s.source_url,s.source_platform,s.source_review_id
