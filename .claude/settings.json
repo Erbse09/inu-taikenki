@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(npm run db:migrate:remote:*)",
+      "Bash(npm run db:seed:remote:*)",
+      "Bash(npm run deploy:*)",
+      "Bash(wrangler deploy:*)",
+      "Bash(npx wrangler deploy:*)",
+      "Bash(wrangler d1 execute:*--remote*)",
+      "Bash(npx wrangler d1 execute:*--remote*)",
+      "Bash(wrangler d1 migrations apply:*--remote*)",
+      "Bash(npx wrangler d1 migrations apply:*--remote*)",
+      "Bash(git push origin main:*)",
+      "Bash(git push origin develop:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)"
+    ]
+  }
+}
